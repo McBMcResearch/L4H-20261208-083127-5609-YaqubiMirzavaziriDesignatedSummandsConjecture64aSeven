@@ -504,7 +504,7 @@ lemma substPow_fk {k a : ℕ} (hk : 0 < k) (ha : 1 ≤ a) :
       rw [substPow_prod hk]
       refine Finset.prod_congr rfl fun j _ => ?_
       rw [substPow_sub, substPow_one hk, substPow_X_pow hk, mul_assoc]
-    rw [hEq, substPow_coeff, if_neg hd]
+    rw [hEq, substPow_coeff, ite_eq_right hd]
 
 lemma substPow_inj {k : ℕ} (hk : 0 < k) {p q : PowerSeries ℤ}
     (h : substPow k p = substPow k q) : p = q := by
@@ -605,7 +605,7 @@ lemma qBinom_pascal1 {m r : ℕ} {t : PowerSeries ℤ} (ht0 : t.coeff 0 = 0) (hr
         rw [Finset.prod_insert ha, PowerSeries.coeff_zero_eq_constantCoeff, map_mul]
         have ha1 : 1 ≤ a := hs a (Finset.mem_insert_self a s)
         have hta : (1 - t ^ a).coeff 0 = 1 := by
-          rw [map_sub, PowerSeries.coeff_one, if_pos rfl]
+          rw [map_sub, PowerSeries.coeff_one, ite_eq_left rfl]
           have : (t ^ a).coeff 0 = 0 := by
             rw [PowerSeries.coeff_zero_eq_constantCoeff, map_pow, ← PowerSeries.coeff_zero_eq_constantCoeff,
               ht0, zero_pow (by omega)]
@@ -667,12 +667,12 @@ noncomputable def qBinomZ (m : ℕ) (r : ℤ) (t : PowerSeries ℤ) : PowerSerie
   if r < 0 then 0 else qBinom m r.toNat t
 
 lemma qBinomZ_of_neg {m : ℕ} {r : ℤ} {t : PowerSeries ℤ} (hr : r < 0) :
-    qBinomZ m r t = 0 := if_pos hr
+    qBinomZ m r t = 0 := ite_eq_left hr
 
 lemma qBinomZ_of_gt {m : ℕ} {r : ℤ} {t : PowerSeries ℤ} (hr : (m : ℤ) < r) :
     qBinomZ m r t = 0 := by
   unfold qBinomZ
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   exact qBinom_eq_zero_of_lt m r.toNat t (by omega)
 
 lemma qBinomZ_cauchy_step {t : PowerSeries ℤ} (ht0 : t.coeff 0 = 0) (N : ℕ) (r : ℕ)
@@ -684,12 +684,12 @@ lemma qBinomZ_cauchy_step {t : PowerSeries ℤ} (ht0 : t.coeff 0 = 0) (N : ℕ) 
   by_cases hr0 : r = 0
   · subst hr0
     simp only [qBinom, qBinomZ, Nat.cast_zero]
-    rw [if_pos (by omega), if_neg (by omega), if_pos (by omega)]
+    rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
     simp [qBinom]
   · by_cases hr1 : r = 1
     · subst hr1
       simp only [qBinomZ, Nat.cast_one]
-      rw [if_neg (by omega), if_neg (by omega), if_pos (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
       have h0 : ((1 : ℤ) - 1).toNat = 0 := rfl
       have h1 : (1 : ℤ).toNat = 1 := rfl
       rw [h0, h1]
@@ -703,7 +703,7 @@ lemma qBinomZ_cauchy_step {t : PowerSeries ℤ} (ht0 : t.coeff 0 = 0) (N : ℕ) 
       · subst hrtop
         rw [qBinom_self, qBinomZ_of_gt (by omega), qBinomZ_of_gt (by omega)]
         simp only [qBinomZ]
-        rw [if_neg (by omega)]
+        rw [ite_eq_right (by omega)]
         have htop : ((2 * (N + 1) : ℕ) - 2 : ℤ).toNat = 2 * N := by omega
         rw [htop, qBinom_self, Nat.sub_self, pow_zero]
         ring
@@ -711,7 +711,7 @@ lemma qBinomZ_cauchy_step {t : PowerSeries ℤ} (ht0 : t.coeff 0 = 0) (N : ℕ) 
         obtain ⟨r', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hr0
         obtain ⟨r'', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : r' ≠ 0)
         simp only [qBinomZ]
-        rw [if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
         have h1 : (((r'' + 1 + 1 : ℕ) : ℤ) - 1).toNat = r'' + 1 := by omega
         have h2 : ((r'' + 1 + 1 : ℕ) : ℤ).toNat = r'' + 2 := by omega
         have h3 : (((r'' + 1 + 1 : ℕ) : ℤ) - 2).toNat = r'' := by omega
@@ -749,26 +749,26 @@ lemma finite_jtp_range (q z zInv : PowerSeries ℤ) (hq0 : q.coeff 0 = 0) (hz : 
     intro N r
     dsimp only [zp]
     by_cases h : N ≤ r
-    · rw [if_pos (by omega), if_pos h]; congr 1; omega
-    · rw [if_neg (by omega), if_neg h]; congr 1; omega
+    · rw [ite_eq_left (by omega), ite_eq_left h]; congr 1; omega
+    · rw [ite_eq_right (by omega), ite_eq_right h]; congr 1; omega
   have hzp_add1 : ∀ k : ℤ, z * zp k = zp (k + 1) := by
     intro k; dsimp only [zp]
     by_cases hk : 0 ≤ k
-    · rw [if_pos hk, if_pos (by omega), show (k + 1).toNat = k.toNat + 1 by omega, pow_succ']
+    · rw [ite_eq_left hk, ite_eq_left (by omega), show (k + 1).toNat = k.toNat + 1 by omega, pow_succ']
     · by_cases hk1 : k = -1
       · subst hk1; simp [hz]
-      · rw [if_neg hk, if_neg (by omega)]
+      · rw [ite_eq_right hk, ite_eq_right (by omega)]
         obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : (-k).toNat ≠ 0)
         rw [show (-(k + 1)).toNat = m by omega, hm, pow_succ', ← mul_assoc, hz, one_mul]
   have hzp_sub1 : ∀ k : ℤ, zInv * zp k = zp (k - 1) := by
     intro k; dsimp only [zp]
     by_cases hk : 0 < k
-    · rw [if_pos (by omega), if_pos (by omega)]
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]
       obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k.toNat ≠ 0)
       rw [show (k - 1).toNat = m by omega, hm, pow_succ', ← mul_assoc, mul_comm zInv z, hz, one_mul]
     · by_cases hk0 : k = 0
       · subst hk0; simp
-      · rw [if_neg (by omega), if_neg (by omega), show (-(k - 1)).toNat = (-k).toNat + 1 by omega, pow_succ']
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), show (-(k - 1)).toNat = (-k).toNat + 1 by omega, pow_succ']
   intro N
   induction N with
   | zero => simp [qBinom]
@@ -812,7 +812,7 @@ lemma finite_jtp_range (q z zInv : PowerSeries ℤ) (hq0 : q.coeff 0 = 0) (hz : 
         refine Finset.sum_congr rfl fun r _ => ?_
         have hsub : ((r + 1 : ℕ) : ℤ) - (N + 1 : ℕ) = (r : ℤ) - N := by push_cast; ring
         have hqb : qBinomZ (2 * N) (((r + 1 : ℕ) : ℤ) - 1) (q ^ 2) = qBinom (2 * N) r (q ^ 2) := by
-          unfold qBinomZ; rw [if_neg (by omega)]; congr 1; omega
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; congr 1; omega
         rw [hsub, hqb]; ring
       rw [hre]
       refine Finset.sum_subset (by
@@ -839,7 +839,7 @@ lemma finite_jtp_range (q z zInv : PowerSeries ℤ) (hq0 : q.coeff 0 = 0) (hz : 
         refine Finset.sum_congr rfl fun r hr => ?_
         have hrb := Finset.mem_range.mp hr
         have hqb : qBinomZ (2 * N) (((r + 2 : ℕ) : ℤ) - 2) (q ^ 2) = qBinom (2 * N) r (q ^ 2) := by
-          unfold qBinomZ; rw [if_neg (by omega)]; congr 1; omega
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; congr 1; omega
         rw [hqb, show ((r + 2 : ℕ) : ℤ) - (N + 1 : ℕ) = ((r : ℤ) - N) + 1 by push_cast; ring]
         rw [show z * q ^ (2 * N + 1) * (zp ((r : ℤ) - N) * q ^ (((r : ℤ) - N).natAbs ^ 2) * qBinom (2 * N) r (q ^ 2)) =
           (z * zp ((r : ℤ) - N)) * (q ^ (2 * N + 1) * q ^ (((r : ℤ) - N).natAbs ^ 2)) * qBinom (2 * N) r (q ^ 2) by ring]
@@ -871,7 +871,7 @@ lemma finite_jtp_range (q z zInv : PowerSeries ℤ) (hq0 : q.coeff 0 = 0) (hz : 
               ((q ^ 2) ^ j * qBinomZ (2 * N) (j : ℤ) (q ^ 2)) := by
         refine Finset.sum_congr rfl fun r _ => ?_
         have hqb : qBinomZ (2 * N) (r : ℤ) (q ^ 2) = qBinom (2 * N) r (q ^ 2) := by
-          unfold qBinomZ; rw [if_neg (by omega)]; simp
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; simp
         rw [hqb, show (r : ℤ) - (N + 1 : ℕ) = ((r : ℤ) - N) - 1 by push_cast; ring]
         rw [show zInv * q ^ (2 * N + 1) * (zp ((r : ℤ) - N) * q ^ (((r : ℤ) - N).natAbs ^ 2) * qBinom (2 * N) r (q ^ 2)) =
           (zInv * zp ((r : ℤ) - N)) * (q ^ (2 * N + 1) * q ^ (((r : ℤ) - N).natAbs ^ 2)) * qBinom (2 * N) r (q ^ 2) by ring]
@@ -935,26 +935,26 @@ lemma finite_jtp_shift_ring {R : Type*} [CommRing R] (φ : PowerSeries ℤ →+*
       (if M ≤ r then z ^ (r - M) else zInv ^ (M - r)) = zp ((r : ℤ) - M) := by
     intro M r; dsimp only [zp]
     by_cases h : M ≤ r
-    · rw [if_pos h, if_pos (by omega)]; congr 1; omega
-    · rw [if_neg h, if_neg (by omega)]; congr 1; omega
+    · rw [ite_eq_left h, ite_eq_left (by omega)]; congr 1; omega
+    · rw [ite_eq_right h, ite_eq_right (by omega)]; congr 1; omega
   have hzp_add1 : ∀ k : ℤ, z * zp k = zp (k + 1) := by
     intro k; dsimp only [zp]
     by_cases hk : 0 ≤ k
-    · rw [if_pos hk, if_pos (by omega), show (k + 1).toNat = k.toNat + 1 by omega, pow_succ']
+    · rw [ite_eq_left hk, ite_eq_left (by omega), show (k + 1).toNat = k.toNat + 1 by omega, pow_succ']
     · by_cases hk1 : k = -1
       · subst hk1; simp [hz]
-      · rw [if_neg hk, if_neg (by omega)]
+      · rw [ite_eq_right hk, ite_eq_right (by omega)]
         obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : (-k).toNat ≠ 0)
         rw [show (-(k + 1)).toNat = m by omega, hm, pow_succ', ← mul_assoc, hz, one_mul]
   have hzp_sub1 : ∀ k : ℤ, zInv * zp k = zp (k - 1) := by
     intro k; dsimp only [zp]
     by_cases hk : 0 < k
-    · rw [if_pos (by omega), if_pos (by omega)]
+    · rw [ite_eq_left (by omega), ite_eq_left (by omega)]
       obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k.toNat ≠ 0)
       rw [show (k - 1).toNat = m by omega, hm, pow_succ', ← mul_assoc, mul_comm zInv z, hz, one_mul]
     · by_cases hk0 : k = 0
       · subst hk0; simp
-      · rw [if_neg (by omega), if_neg (by omega), show (-(k - 1)).toNat = (-k).toNat + 1 by omega, pow_succ']
+      · rw [ite_eq_right (by omega), ite_eq_right (by omega), show (-(k - 1)).toNat = (-k).toNat + 1 by omega, pow_succ']
   induction N with
   | zero =>
     simp [qBinom, map_one]
@@ -1025,7 +1025,7 @@ lemma finite_jtp_shift_ring {R : Type*} [CommRing R] (φ : PowerSeries ℤ →+*
         refine Finset.sum_congr rfl fun r _ => ?_
         have hsub : ((r + 1 : ℕ) : ℤ) - (N + 1 : ℕ) = (r : ℤ) - N := by push_cast; ring
         have hqb : qBinomZ (2 * N) (((r + 1 : ℕ) : ℤ) - 1) t = qBinom (2 * N) r t := by
-          unfold qBinomZ; rw [if_neg (by omega)]; congr 1; omega
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; congr 1; omega
         rw [hsub, hqb]
         rw [show φ (1 + t ^ (2 * N + 1)) * (zp ((r : ℤ) - N) * φ (PowerSeries.X ^ (e ((r : ℤ) - N)) * qBinom (2 * N) r t)) =
           zp ((r : ℤ) - N) * (φ (1 + t ^ (2 * N + 1)) * φ (PowerSeries.X ^ (e ((r : ℤ) - N)) * qBinom (2 * N) r t)) by ring]
@@ -1056,7 +1056,7 @@ lemma finite_jtp_shift_ring {R : Type*} [CommRing R] (φ : PowerSeries ℤ →+*
         refine Finset.sum_congr rfl fun r hr => ?_
         have hrb := Finset.mem_range.mp hr
         have hqb : qBinomZ (2 * N) (((r + 2 : ℕ) : ℤ) - 2) t = qBinom (2 * N) r t := by
-          unfold qBinomZ; rw [if_neg (by omega)]; congr 1; omega
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; congr 1; omega
         rw [hqb, show ((r + 2 : ℕ) : ℤ) - (N + 1 : ℕ) = ((r : ℤ) - N) + 1 by push_cast; ring]
         rw [show z * φ (PowerSeries.X ^ (a * (2 * N + 1) + b)) *
             (zp ((r : ℤ) - N) * φ (PowerSeries.X ^ (e ((r : ℤ) - N)) * qBinom (2 * N) r t)) =
@@ -1097,7 +1097,7 @@ lemma finite_jtp_shift_ring {R : Type*} [CommRing R] (φ : PowerSeries ℤ →+*
               φ (PowerSeries.X ^ (e ((j : ℤ) - (N + 1 : ℕ))) * (t ^ j * qBinomZ (2 * N) (j : ℤ) t)) := by
         refine Finset.sum_congr rfl fun r _ => ?_
         have hqb : qBinomZ (2 * N) (r : ℤ) t = qBinom (2 * N) r t := by
-          unfold qBinomZ; rw [if_neg (by omega)]; simp
+          unfold qBinomZ; rw [ite_eq_right (by omega)]; simp
         rw [hqb, show (r : ℤ) - (N + 1 : ℕ) = ((r : ℤ) - N) - 1 by push_cast; ring]
         rw [show zInv * φ (PowerSeries.X ^ (a * (2 * N + 1) - b)) *
             (zp ((r : ℤ) - N) * φ (PowerSeries.X ^ (e ((r : ℤ) - N)) * qBinom (2 * N) r t)) =
@@ -1340,11 +1340,11 @@ lemma fk1_sq_eq_fk2_mul_phiNeg : fk 1 ^ 2 = fk 2 * phiNeg := by
           (((-1 : ℤ) ^ ((r : ℤ) - N).natAbs : ℤ) : PowerSeries ℤ) := by
         push_cast
         by_cases h : N ≤ r
-        · rw [if_pos h]; congr 1; omega
-        · rw [if_neg h]; congr 1; omega
+        · rw [ite_eq_left h]; congr 1; omega
+        · rw [ite_eq_right h]; congr 1; omega
       rw [hexp, hsign]
       by_cases hsmall : ((r : ℤ) - N).natAbs ≤ d
-      · rw [if_pos hsmall]
+      · rw [ite_eq_left hsmall]
         have hr1 : d ≤ r := by omega
         have hr2 : d ≤ 2 * N - r := by omega
         rw [show (((-1 : ℤ) ^ ((r : ℤ) - N).natAbs : ℤ) : PowerSeries ℤ) *
@@ -1355,7 +1355,7 @@ lemma fk1_sq_eq_fk2_mul_phiNeg : fk 1 ^ 2 = fk 2 * phiNeg := by
         have hq := qBinom_mul_fk_coeff_eq (a := 2) (d := d) (m := 2 * N) (r := r) (by omega) (by omega) hr1 hr2
         rw [coeff_mul_congr (d := d) (fun _ _ => rfl) hq d (le_refl d), mul_one]
         push_cast; rfl
-      · rw [if_neg hsmall]
+      · rw [ite_eq_right hsmall]
         rw [show (((-1 : ℤ) ^ ((r : ℤ) - N).natAbs : ℤ) : PowerSeries ℤ) *
               (PowerSeries.X ^ (((r : ℤ) - N).natAbs ^ 2) * qBinom (2 * N) r (PowerSeries.X ^ (2 * 1))) * (fk 2 ^ 2) =
             PowerSeries.X ^ (((r : ℤ) - N).natAbs ^ 2) *
@@ -1543,7 +1543,7 @@ lemma fk2_sq_eq_fk1_mul_psi : fk 2 ^ 2 = fk 1 * psi := by
       have hrb := Finset.mem_range.mp hr
       simp only [one_pow, ite_self, one_mul]
       by_cases hsmall : N - (d + 1) ≤ r ∧ r ≤ N + d
-      · rw [if_pos hsmall]
+      · rw [ite_eq_left hsmall]
         have hr1 : d ≤ r := by omega
         have hr2 : d ≤ 2 * N - r := by omega
         rw [show PowerSeries.X ^ ((((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
@@ -1552,7 +1552,7 @@ lemma fk2_sq_eq_fk1_mul_psi : fk 2 ^ 2 = fk 1 * psi := by
               (qBinom (2 * N) r (PowerSeries.X ^ 2) * fk 2) by simp [sq]; ring]
         have hq := qBinom_mul_fk_coeff_eq (a := 2) (d := d) (m := 2 * N) (r := r) (by omega) (by omega) hr1 hr2
         rw [coeff_mul_congr (d := d) (fun _ _ => rfl) hq d (le_refl d), mul_one]
-      · rw [if_neg hsmall]
+      · rw [ite_eq_right hsmall]
         rw [show PowerSeries.X ^ ((((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
               qBinom (2 * N) r (PowerSeries.X ^ (2 * 1)) * (fk 2 ^ 2) =
             PowerSeries.X ^ ((((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
@@ -1628,7 +1628,7 @@ lemma fk2_sq_eq_fk1_mul_psi : fk 2 ^ 2 = fk 1 * psi := by
       refine coeff_mul_congr (d := d) (fun j hj => ?_) (fun _ _ => rfl) d (le_refl d)
       rw [substPow_coeff, map_sum]
       by_cases h2 : 2 ∣ j
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         obtain ⟨m, rfl⟩ := h2
         unfold psi
         rw [PowerSeries.coeff_mk, show 2 * m / 2 = m by omega]
@@ -1643,14 +1643,14 @@ lemma fk2_sq_eq_fk1_mul_psi : fk 2 ^ 2 = fk 1 * psi := by
           have hiff : k * (k + 1) / 2 = m ↔ 2 * m = k * (k + 1) := by
             obtain ⟨t, ht⟩ := htri; omega
           by_cases h : k * (k + 1) / 2 = m
-          · rw [if_pos h, if_pos (hiff.mp h)]
-          · rw [if_neg h, if_neg (fun hc => h (hiff.mpr hc))]
+          · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
+          · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc))]
         · intro k hk hnot
           simp only [Finset.mem_range] at hk hnot
           rw [PowerSeries.coeff_X_pow]
           have hgt : 2 * m < k * (k + 1) := by nlinarith
           simp [show 2 * m ≠ k * (k + 1) by omega]
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         symm
         refine Finset.sum_eq_zero fun k _ => ?_
         rw [PowerSeries.coeff_X_pow]
@@ -1828,7 +1828,7 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
       have hrb := Finset.mem_range.mp hr
       simp only [one_pow, ite_self, one_mul]
       by_cases hsmall : ((r : ℤ) - N).natAbs ≤ j
-      · rw [if_pos hsmall]
+      · rw [ite_eq_left hsmall]
         have hr1 : j ≤ r := by omega
         have hr2 : j ≤ 2 * N - r := by omega
         rw [show PowerSeries.X ^ (((3 : ℤ) * ((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
@@ -1837,7 +1837,7 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
               (qBinom (2 * N) r (PowerSeries.X ^ 6) * fk 6) by simp [sq]; ring]
         have hq := qBinom_mul_fk_coeff_eq (a := 6) (d := j) (m := 2 * N) (r := r) (by omega) (by omega) hr1 hr2
         rw [coeff_mul_congr (d := j) (fun _ _ => rfl) hq j (le_refl j), mul_one]
-      · rw [if_neg hsmall]
+      · rw [ite_eq_right hsmall]
         rw [show PowerSeries.X ^ (((3 : ℤ) * ((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
               qBinom (2 * N) r (PowerSeries.X ^ (2 * 3)) * fk 6 ^ 2 =
             PowerSeries.X ^ (((3 : ℤ) * ((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
@@ -1917,7 +1917,7 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
       refine coeff_mul_congr (d := j) (fun l hl => ?_) (fun _ _ => rfl) j (le_refl j)
       rw [substPow_coeff, map_add, map_add, PowerSeries.coeff_one, map_sum, map_sum]
       by_cases h2 : 2 ∣ l
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         obtain ⟨m, rfl⟩ := h2
         unfold psi0
         rw [PowerSeries.coeff_mk, show 2 * m / 2 = m by omega]
@@ -1937,8 +1937,8 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
             have hiff : k * (3 * k + 1) / 2 = m ↔ 2 * m = k * (3 * k + 1) := by
               obtain ⟨t, ht⟩ := hev; omega
             by_cases h : k * (3 * k + 1) / 2 = m
-            · rw [if_pos h, if_pos (hiff.mp h)]
-            · rw [if_neg h, if_neg (fun hc => h (hiff.mpr hc))]
+            · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
+            · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc))]
           · intro k hk hnot
             simp only [Finset.mem_Icc] at hk hnot
             rw [PowerSeries.coeff_X_pow]
@@ -1955,8 +1955,8 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
             have hiff : k * (3 * k - 1) / 2 = m ↔ 2 * m = k * (3 * k - 1) := by
               obtain ⟨t, ht⟩ := hev; omega
             by_cases h : k * (3 * k - 1) / 2 = m
-            · rw [if_pos h, if_pos (hiff.mp h)]
-            · rw [if_neg h, if_neg (fun hc => h (hiff.mpr hc))]
+            · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
+            · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc))]
           · intro k hk hnot
             simp only [Finset.mem_Icc] at hk hnot
             rw [PowerSeries.coeff_X_pow]
@@ -1965,7 +1965,7 @@ lemma fk1_fk6_psi0_eq_fk2_fk3_sq : fk 1 * fk 6 * psi0 = fk 2 * fk 3 ^ 2 := by
             have hgt : 2 * m < k * (3 * k - 1) := by nlinarith
             simp [show 2 * m ≠ k * (3 * k - 1) by omega]
         rw [hs1, hs2]
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         symm
         have h0 : (if l = 0 then (1 : ℤ) else 0) = 0 := by
           have : l ≠ 0 := fun hl => h2 (hl ▸ dvd_zero 2)
@@ -2230,7 +2230,7 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
               qBinom (2 * N) r (PowerSeries.X ^ (2 * 1)))) * (fk 2 ^ 2)).coeff d = _
       simp only [mul_zero, zero_add, one_mul]
       by_cases hsmall : N - (d + 1) ≤ r ∧ r ≤ N + d
-      · rw [if_pos hsmall]
+      · rw [ite_eq_left hsmall]
         have hr1 : d ≤ r := by omega
         have hr2 : d ≤ 2 * N - r := by omega
         rw [show (if N ≤ r then z ^ (r - N) else zInv ^ (N - r)).deriv *
@@ -2241,7 +2241,7 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
               (qBinom (2 * N) r (PowerSeries.X ^ 2) * fk 2) by simp [sq]; ring]
         have hq := qBinom_mul_fk_coeff_eq (a := 2) (d := d) (m := 2 * N) (r := r) (by omega) (by omega) hr1 hr2
         rw [coeff_mul_congr (d := d) (fun _ _ => rfl) hq d (le_refl d), mul_one]
-      · rw [if_neg hsmall]
+      · rw [ite_eq_right hsmall]
         rw [show (if N ≤ r then z ^ (r - N) else zInv ^ (N - r)).deriv *
               (PowerSeries.X ^ ((((r : ℤ) - N) ^ 2 + ((r : ℤ) - N)).toNat) *
                 qBinom (2 * N) r (PowerSeries.X ^ (2 * 1))) * (fk 2 ^ 2) =
@@ -2308,7 +2308,7 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
         have hnn : 0 ≤ (((N - 1 - k : ℕ) : ℤ) - N) ^ 2 + (((N - 1 - k : ℕ) : ℤ) - N) := by
           have := quad_nonneg (a := 1) (b := 1) (le_refl 1) (((N - 1 - k : ℕ) : ℤ) - N); simpa using this
         zify; rw [Int.toNat_of_nonneg hnn, hcast]; push_cast; ring
-      rw [if_pos (by omega), if_neg (by omega),
+      rw [ite_eq_left (by omega), ite_eq_right (by omega),
         show N + k - N = k by omega, show N - (N - 1 - k) = k + 1 by omega,
         heq1, heq2, dualPS_pow_neg_one_pos k, dualPS_pow_neg_one_neg (k + 1)]
       dsimp only
@@ -2324,7 +2324,7 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
       refine coeff_mul_congr (d := d) (fun j hj => ?_) (fun _ _ => rfl) d (le_refl d)
       rw [substPow_coeff, map_sum]
       by_cases h2 : 2 ∣ j
-      · rw [if_pos h2]
+      · rw [ite_eq_left h2]
         obtain ⟨m, rfl⟩ := h2
         unfold jacobiCube
         rw [PowerSeries.coeff_mk, show 2 * m / 2 = m by omega]
@@ -2341,8 +2341,8 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
           have hiff : k * (k + 1) / 2 = m ↔ 2 * m = k * (k + 1) := by
             obtain ⟨t, ht⟩ := htri; omega
           by_cases h : k * (k + 1) / 2 = m
-          · rw [if_pos h, if_pos (hiff.mp h), mul_one]
-          · rw [if_neg h, if_neg (fun hc => h (hiff.mpr hc)), mul_zero]
+          · rw [ite_eq_left h, ite_eq_left (hiff.mp h), mul_one]
+          · rw [ite_eq_right h, ite_eq_right (fun hc => h (hiff.mpr hc)), mul_zero]
         · intro k hk hnot
           simp only [Finset.mem_range] at hk hnot
           rw [show ((((-1 : ℤ) ^ k * (2 * (k : ℤ) + 1) : ℤ) : PowerSeries ℤ) * PowerSeries.X ^ (k * (k + 1))) =
@@ -2350,7 +2350,7 @@ lemma fk1_cube_eq_jacobiCube : fk 1 ^ 3 = jacobiCube := by
             PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow]
           have hgt : 2 * m < k * (k + 1) := by nlinarith
           simp [show 2 * m ≠ k * (k + 1) by omega]
-      · rw [if_neg h2]
+      · rw [ite_eq_right h2]
         symm
         refine Finset.sum_eq_zero fun k _ => ?_
         rw [show ((((-1 : ℤ) ^ k * (2 * (k : ℤ) + 1) : ℤ) : PowerSeries ℤ) * PowerSeries.X ^ (k * (k + 1))) =
@@ -2446,8 +2446,8 @@ lemma psMod_substPow {m : ℤ} {p q : PowerSeries ℤ} (k : ℕ) (h : psMod m p 
     psMod m (substPow k p) (substPow k q) := fun d => by
   rw [substPow_coeff, substPow_coeff]
   by_cases hd : k ∣ d
-  · rw [if_pos hd, if_pos hd]; exact h (d / k)
-  · rw [if_neg hd, if_neg hd]; simp
+  · rw [ite_eq_left hd, ite_eq_left hd]; exact h (d / k)
+  · rw [ite_eq_right hd, ite_eq_right hd]; simp
 
 lemma psMod_exists_sub {m : ℤ} {p q : PowerSeries ℤ} (h : psMod m p q) :
     ∃ r : PowerSeries ℤ, p = q + (m : PowerSeries ℤ) * r := by
@@ -2582,26 +2582,26 @@ lemma extract3_mul_substPow3 {r : ℕ} (hr : r < 3) (p q : PowerSeries ℤ) :
       simp only [Finset.mem_image, Finset.HasAntidiagonal.mem_antidiagonal, emb]
       refine ⟨(m - b, b), by omega, ?_⟩
       ext <;> dsimp only <;> omega
-    · rw [if_neg h3, mul_zero]
+    · rw [ite_eq_right h3, mul_zero]
 
 lemma extract3_0_substPow3 (p : PowerSeries ℤ) : extract3 0 (substPow 3 p) = p := by
   ext m; rw [extract3_coeff, add_zero, substPow_coeff_mul (by omega)]
 
 lemma extract3_2_substPow3 (p : PowerSeries ℤ) : extract3 2 (substPow 3 p) = 0 := by
   ext m; rw [extract3_coeff, substPow_coeff, map_zero]
-  rw [if_neg (by omega : ¬ 3 ∣ (3 * m + 2))]
+  rw [ite_eq_right (by omega : ¬ 3 ∣ (3 * m + 2))]
 
 lemma extract3_2_X_mul_substPow3 (p : PowerSeries ℤ) :
     extract3 2 (PowerSeries.X * substPow 3 p) = 0 := by
   ext m
   rw [extract3_coeff, map_zero, show (PowerSeries.X : PowerSeries ℤ) * substPow 3 p =
     substPow 3 p * PowerSeries.X ^ 1 by ring, PowerSeries.coeff_mul_X_pow']
-  rw [if_pos (by omega : 1 ≤ 3 * m + 2), substPow_coeff, if_neg (by omega : ¬ 3 ∣ (3 * m + 2 - 1))]
+  rw [ite_eq_left (by omega : 1 ≤ 3 * m + 2), substPow_coeff, ite_eq_right (by omega : ¬ 3 ∣ (3 * m + 2 - 1))]
 
 lemma extract3_2_X_sq_mul_substPow3 (p : PowerSeries ℤ) :
     extract3 2 (PowerSeries.X ^ 2 * substPow 3 p) = p := by
   ext m
-  rw [extract3_coeff, mul_comm (PowerSeries.X ^ 2), PowerSeries.coeff_mul_X_pow', if_pos (by omega : 2 ≤ 3 * m + 2),
+  rw [extract3_coeff, mul_comm (PowerSeries.X ^ 2), PowerSeries.coeff_mul_X_pow', ite_eq_left (by omega : 2 ≤ 3 * m + 2),
     show 3 * m + 2 - 2 = 3 * m by omega, substPow_coeff_mul (by omega)]
 
 lemma extract3_2_X_cube_mul_substPow3 (p : PowerSeries ℤ) :
@@ -2657,11 +2657,11 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
     set m := d / 3
     have hd : d = 3 * m := by omega
     have h3d : 3 ∣ d := ⟨m, hd⟩
-    rw [if_pos h3d]
+    rw [ite_eq_left h3d]
     have hX0 : (if 1 ≤ d then (substPow 9 psi).coeff (d - 1) else 0) = 0 := by
       by_cases hd1 : 1 ≤ d
-      · rw [if_pos hd1, substPow_coeff, if_neg (by omega : ¬ 9 ∣ (d - 1))]
-      · rw [if_neg hd1]
+      · rw [ite_eq_left hd1, substPow_coeff, ite_eq_right (by omega : ¬ 9 ∣ (d - 1))]
+      · rw [ite_eq_right hd1]
     rw [hX0, add_zero]
     unfold psi psi0
     rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk]
@@ -2727,11 +2727,11 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
                 nlinarith
               omega
             omega
-      · rw [if_neg heq]
+      · rw [ite_eq_right heq]
   ·
-    rw [if_neg (by omega : ¬ 3 ∣ d), zero_add, if_pos (by omega : 1 ≤ d), substPow_coeff]
+    rw [ite_eq_right (by omega : ¬ 3 ∣ d), zero_add, ite_eq_left (by omega : 1 ≤ d), substPow_coeff]
     by_cases h9 : 9 ∣ (d - 1)
-    · rw [if_pos h9]
+    · rw [ite_eq_left h9]
       obtain ⟨r, hr⟩ := h9
       have hd : d = 9 * r + 1 := by omega
       rw [show (d - 1) / 9 = r by omega]
@@ -2747,8 +2747,8 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
         rw [show (3 * j + 1) / 3 = j by omega] at htri
         rw [htri, hd]
         by_cases h : j * (j + 1) / 2 = r
-        · rw [if_pos (by omega), if_pos h]
-        · rw [if_neg (by omega), if_neg h]
+        · rw [ite_eq_left (by omega), ite_eq_left h]
+        · rw [ite_eq_right (by omega), ite_eq_right h]
       · intro k hk hnot
         by_cases heq : k * (k + 1) / 2 = d
         · exfalso; apply hnot
@@ -2765,8 +2765,8 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
                 omega
             omega
           · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-        · rw [if_neg heq]
-    · rw [if_neg h9]
+        · rw [ite_eq_right heq]
+    · rw [ite_eq_right h9]
       unfold psi; rw [PowerSeries.coeff_mk]
       refine Finset.sum_eq_zero fun k _ => ?_
       have hne : k * (k + 1) / 2 ≠ d := by
@@ -2777,10 +2777,10 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
         · have htri := (tri_mod_3_cases k).2.2 hk1'
           apply h9; exact ⟨(k / 3) * (k / 3 + 1) / 2, by omega⟩
         · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
   ·
-    rw [if_neg (by omega : ¬ 3 ∣ d), zero_add, if_pos (by omega : 1 ≤ d),
-      substPow_coeff, if_neg (by omega : ¬ 9 ∣ (d - 1))]
+    rw [ite_eq_right (by omega : ¬ 3 ∣ d), zero_add, ite_eq_left (by omega : 1 ≤ d),
+      substPow_coeff, ite_eq_right (by omega : ¬ 9 ∣ (d - 1))]
     unfold psi; rw [PowerSeries.coeff_mk]
     refine Finset.sum_eq_zero fun k _ => ?_
     have hne : k * (k + 1) / 2 ≠ d := by
@@ -2790,7 +2790,7 @@ lemma psi_dissect : psi = substPow 3 psi0 + PowerSeries.X * substPow 9 psi := by
       · have htri := (tri_mod_3_cases k).1 hk0'; omega
       · have htri := (tri_mod_3_cases k).2.2 hk1'; omega
       · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
 
 lemma jacobiCube_dissect :
     jacobiCube = substPow 3 (extract3 0 jacobiCube) - 3 * PowerSeries.X * substPow 9 jacobiCube := by
@@ -2801,15 +2801,15 @@ lemma jacobiCube_dissect :
   have hmod : d % 3 = 0 ∨ d % 3 = 1 ∨ d % 3 = 2 := by omega
   rcases hmod with h0 | h1 | h2
   · have h3d : 3 ∣ d := ⟨d / 3, by omega⟩
-    rw [if_pos h3d, extract3_coeff, add_zero, show 3 * (d / 3) = d by omega]
+    rw [ite_eq_left h3d, extract3_coeff, add_zero, show 3 * (d / 3) = d by omega]
     have hX0 : (if 1 ≤ d then (substPow 9 jacobiCube).coeff (d - 1) else 0) = 0 := by
       by_cases hd1 : 1 ≤ d
-      · rw [if_pos hd1, substPow_coeff, if_neg (by omega : ¬ 9 ∣ (d - 1))]
-      · rw [if_neg hd1]
+      · rw [ite_eq_left hd1, substPow_coeff, ite_eq_right (by omega : ¬ 9 ∣ (d - 1))]
+      · rw [ite_eq_right hd1]
     rw [hX0, mul_zero, sub_zero]
-  · rw [if_neg (by omega : ¬ 3 ∣ d), zero_sub, if_pos (by omega : 1 ≤ d), substPow_coeff]
+  · rw [ite_eq_right (by omega : ¬ 3 ∣ d), zero_sub, ite_eq_left (by omega : 1 ≤ d), substPow_coeff]
     by_cases h9 : 9 ∣ (d - 1)
-    · rw [if_pos h9]
+    · rw [ite_eq_left h9]
       obtain ⟨r, hr⟩ := h9
       have hd : d = 9 * r + 1 := by omega
       rw [show (d - 1) / 9 = r by omega]
@@ -2828,8 +2828,8 @@ lemma jacobiCube_dissect :
           rw [pow_succ, show 3 * j = j + 2 * j by omega, pow_add, pow_mul]
           norm_num
         by_cases h : j * (j + 1) / 2 = r
-        · rw [if_pos (by omega), if_pos h, hsign]; push_cast; ring
-        · rw [if_neg (by omega), if_neg h]; ring
+        · rw [ite_eq_left (by omega), ite_eq_left h, hsign]; push_cast; ring
+        · rw [ite_eq_right (by omega), ite_eq_right h]; ring
       · intro k hk hnot
         by_cases heq : k * (k + 1) / 2 = d
         · exfalso; apply hnot
@@ -2846,8 +2846,8 @@ lemma jacobiCube_dissect :
                 omega
             omega
           · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-        · rw [if_neg heq]
-    · rw [if_neg h9, mul_zero, neg_zero]
+        · rw [ite_eq_right heq]
+    · rw [ite_eq_right h9, mul_zero, neg_zero]
       unfold jacobiCube; rw [PowerSeries.coeff_mk]
       refine Finset.sum_eq_zero fun k _ => ?_
       have hne : k * (k + 1) / 2 ≠ d := by
@@ -2858,9 +2858,9 @@ lemma jacobiCube_dissect :
         · have htri := (tri_mod_3_cases k).2.2 hk1'
           apply h9; exact ⟨(k / 3) * (k / 3 + 1) / 2, by omega⟩
         · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-      rw [if_neg hne]
-  · rw [if_neg (by omega : ¬ 3 ∣ d), zero_sub, if_pos (by omega : 1 ≤ d),
-      substPow_coeff, if_neg (by omega : ¬ 9 ∣ (d - 1)), mul_zero, neg_zero]
+      rw [ite_eq_right hne]
+  · rw [ite_eq_right (by omega : ¬ 3 ∣ d), zero_sub, ite_eq_left (by omega : 1 ≤ d),
+      substPow_coeff, ite_eq_right (by omega : ¬ 9 ∣ (d - 1)), mul_zero, neg_zero]
     unfold jacobiCube; rw [PowerSeries.coeff_mk]
     refine Finset.sum_eq_zero fun k _ => ?_
     have hne : k * (k + 1) / 2 ≠ d := by
@@ -2870,7 +2870,7 @@ lemma jacobiCube_dissect :
       · have htri := (tri_mod_3_cases k).1 hk0'; omega
       · have htri := (tri_mod_3_cases k).2.2 hk1'; omega
       · have htri := (tri_mod_3_cases k).2.1 hk2'; omega
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
 
 structure EisenPS where
   re : PowerSeries ℤ
@@ -3107,19 +3107,19 @@ lemma substOmega_mul (p q : PowerSeries ℤ) : substOmega (p * q) = substOmega p
     rw [← Finset.sum_sub_distrib]
     have hmod : d % 3 = 0 ∨ d % 3 = 1 ∨ d % 3 = 2 := by omega
     rcases hmod with hd0 | hd1 | hd2
-    · rw [if_pos hd0]
+    · rw [ite_eq_left hd0]
       refine Finset.sum_congr rfl fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
       rcases hx with h1 | h1 | h1 <;> (have h2 : xy.2 % 3 = (3 - xy.1 % 3) % 3 := by omega) <;>
         simp [h1, h2] <;> ring
-    · rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       symm; refine Finset.sum_eq_zero fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
       rcases hx with h1 | h1 | h1 <;> (have h2 : xy.2 % 3 = (4 - xy.1 % 3) % 3 := by omega) <;>
         simp [h1, h2] <;> ring
-    · rw [if_neg (by omega), if_pos hd2, ← Finset.sum_neg_distrib]
+    · rw [ite_eq_right (by omega), ite_eq_left hd2, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
@@ -3130,19 +3130,19 @@ lemma substOmega_mul (p q : PowerSeries ℤ) : substOmega (p * q) = substOmega p
     rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
     have hmod : d % 3 = 0 ∨ d % 3 = 1 ∨ d % 3 = 2 := by omega
     rcases hmod with hd0 | hd1 | hd2
-    · rw [if_neg (by omega), if_neg (by omega)]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       symm; refine Finset.sum_eq_zero fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
       rcases hx with h1 | h1 | h1 <;> (have h2 : xy.2 % 3 = (3 - xy.1 % 3) % 3 := by omega) <;>
         simp [h1, h2] <;> ring
-    · rw [if_pos hd1]
+    · rw [ite_eq_left hd1]
       refine Finset.sum_congr rfl fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
       rcases hx with h1 | h1 | h1 <;> (have h2 : xy.2 % 3 = (4 - xy.1 % 3) % 3 := by omega) <;>
         simp [h1, h2] <;> ring
-    · rw [if_neg (by omega), if_pos hd2, ← Finset.sum_neg_distrib]
+    · rw [ite_eq_right (by omega), ite_eq_left hd2, ← Finset.sum_neg_distrib]
       refine Finset.sum_congr rfl fun xy hxy => ?_
       have hsum := Finset.mem_antidiagonal.mp hxy
       have hx : xy.1 % 3 = 0 ∨ xy.1 % 3 = 1 ∨ xy.1 % 3 = 2 := by omega
@@ -3160,13 +3160,13 @@ lemma substOmega_substPow3 (p : PowerSeries ℤ) :
     simp only [PowerSeries.coeff_mk, substPow_coeff, map_zero]
   · by_cases h3 : 3 ∣ d
     · have hm : d % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h3
-      rw [if_pos hm, if_pos h3]
+      rw [ite_eq_left hm, ite_eq_left h3]
     · have hm : d % 3 ≠ 0 := fun h => h3 (Nat.dvd_iff_mod_eq_zero.mpr h)
-      rw [if_neg h3, if_neg hm]; split_ifs <;> simp
+      rw [ite_eq_right h3, ite_eq_right hm]; split_ifs <;> simp
   · by_cases h3 : 3 ∣ d
     · have hm : d % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h3
-      rw [if_neg (by omega), if_neg (by omega)]
-    · rw [if_neg h3]; split_ifs <;> simp
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+    · rw [ite_eq_right h3]; split_ifs <;> simp
 
 lemma substOmega_prod {α : Type*} (s : Finset α) (f : α → PowerSeries ℤ) :
     substOmega (∏ x ∈ s, f x) = ∏ x ∈ s, substOmega (f x) := by
@@ -3251,12 +3251,12 @@ lemma fk1_mul_omega_mul_omega2 :
         | succ k ih => rw [pow_succ, eisenConj_mul, ih, eisenConj_omegaPS, ← pow_add, show 2 * k + 2 = 2 * (k + 1) by omega]
       rw [hconj_pow m]
       by_cases h3m : 3 ∣ m
-      · rw [if_pos h3m]
+      · rw [ite_eq_left h3m]
         have hm0 : m % 3 = 0 := Nat.dvd_iff_mod_eq_zero.mp h3m
         have h2m0 : (2 * m) % 3 = 0 := by omega
         rw [omegaPS_pow_mod3 m, hm0, pow_zero, one_mul, omegaPS_pow_mod3 (2 * m), h2m0, pow_zero, one_mul]
         simp only [map_pow, map_sub, map_one]; ring
-      · rw [if_neg h3m]
+      · rw [ite_eq_right h3m]
         have hm : m % 3 = 1 ∨ m % 3 = 2 := by omega
         rcases hm with hm1 | hm2
         · have h2m : (2 * m) % 3 = 2 := by omega
@@ -3282,14 +3282,14 @@ lemma fk1_mul_omega_mul_omega2 :
         dsimp only [P1]
         rw [← Finset.prod_filter_mul_prod_filter_not (Finset.Icc 1 N) (fun m => 3 ∣ m)]
         congr 1
-        · rw [Finset.prod_congr rfl (fun m hm => if_pos (Finset.mem_filter.mp hm).2)]
+        · rw [Finset.prod_congr rfl (fun m hm => ite_eq_left (Finset.mem_filter.mp hm).2)]
           have himg : (Finset.Icc 1 N).filter (fun m => 3 ∣ m) = (Finset.Icc 1 (d + 1)).image (fun j => 3 * j) := by
             ext m; simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image, N]
             constructor
             · rintro ⟨⟨h1, h2⟩, ⟨j, rfl⟩⟩; exact ⟨j, ⟨by omega, by omega⟩, rfl⟩
             · rintro ⟨j, ⟨h1, h2⟩, rfl⟩; exact ⟨⟨by omega, by omega⟩, ⟨j, rfl⟩⟩
           rw [himg, Finset.prod_image (by intro x _ y _ hxy; dsimp at hxy; omega)]
-        · exact Finset.prod_congr rfl (fun m hm => if_neg (Finset.mem_filter.mp hm).2)
+        · exact Finset.prod_congr rfl (fun m hm => ite_eq_right (Finset.mem_filter.mp hm).2)
       have hcomb : (∏ m ∈ (Finset.Icc 1 N).filter (fun m => ¬ 3 ∣ m), (1 - (PowerSeries.X : PowerSeries ℤ) ^ (3 * m))) *
           fkTrunc 9 (d + 1) = fkTrunc 3 N := by
         unfold fkTrunc
@@ -3386,11 +3386,11 @@ theorem fk3_cube_mul_J0_cube_sub :
     ext d; rw [substPow_coeff]
     by_cases h3d : 3 ∣ d
     · obtain ⟨m, rfl⟩ := h3d
-      rw [if_pos (dvd_mul_right 3 m), show 3 * m / 3 = m by omega,
+      rw [ite_eq_left (dvd_mul_right 3 m), show 3 * m / 3 = m by omega,
         show (27 : PowerSeries ℤ) = PowerSeries.C 27 by simp, PowerSeries.coeff_C, PowerSeries.coeff_C]
       by_cases hm : m = 0 <;> simp [hm]
-    · rw [if_neg h3d, show (27 : PowerSeries ℤ) = PowerSeries.C 27 by simp, PowerSeries.coeff_C,
-        if_neg (by intro h0; exact h3d (h0 ▸ dvd_zero 3))]
+    · rw [ite_eq_right h3d, show (27 : PowerSeries ℤ) = PowerSeries.C 27 by simp, PowerSeries.coeff_C,
+        ite_eq_right (by intro h0; exact h3d (h0 ▸ dvd_zero 3))]
   rw [substPow_mul (by omega), substPow_pow (by omega), substPow_fk (by omega) (by omega),
     substPow_sub, substPow_pow (by omega), substPow_mul (by omega), substPow_mul (by omega),
     h27, hX3, substPow_pow (by omega), substPow_fk (by omega) (by omega),
@@ -3471,9 +3471,9 @@ lemma substNeg_substPow_even {k : ℕ} (hk : 2 ∣ k) (p : PowerSeries ℤ) :
   ext d; rw [substNeg_coeff, substPow_coeff]
   by_cases h : 2 * m ∣ d
   · obtain ⟨t, rfl⟩ := h
-    rw [if_pos (dvd_mul_right (2 * m) t), show 2 * m * t = 2 * (m * t) by ring, pow_mul]
+    rw [ite_eq_left (dvd_mul_right (2 * m) t), show 2 * m * t = 2 * (m * t) by ring, pow_mul]
     norm_num
-  · rw [if_neg h, mul_zero]
+  · rw [ite_eq_right h, mul_zero]
 
 lemma substNeg_fk_even {k : ℕ} (hk : 2 ∣ k) : substNeg (fk k) = fk k := by
   obtain ⟨m, rfl⟩ := hk
@@ -3621,7 +3621,7 @@ lemma extract2_mul_substPow2 {r : ℕ} (hr : r < 2) (p q : PowerSeries ℤ) :
       refine ⟨((xy.1 - r) / 2, b), ?_, ?_⟩
       · omega
       · dsimp [f]; ext <;> omega
-    · rw [if_neg h2, mul_zero]
+    · rw [ite_eq_right h2, mul_zero]
 
 lemma extract2_substPow2_mul {r : ℕ} (hr : r < 2) (p q : PowerSeries ℤ) :
     extract2 r (substPow 2 p * q) = p * extract2 r q := by
@@ -3631,7 +3631,7 @@ lemma extract2_0_substPow2 (p : PowerSeries ℤ) : extract2 0 (substPow 2 p) = p
   ext m; rw [extract2_coeff, add_zero, substPow_coeff_mul (by omega : 0 < 2)]
 
 lemma extract2_1_substPow2 (p : PowerSeries ℤ) : extract2 1 (substPow 2 p) = 0 := by
-  ext m; rw [extract2_coeff, substPow_coeff, map_zero, if_neg (by omega)]
+  ext m; rw [extract2_coeff, substPow_coeff, map_zero, ite_eq_right (by omega)]
 
 lemma extract2_0_X_mul (p : PowerSeries ℤ) :
     extract2 0 (PowerSeries.X * p) = PowerSeries.X * extract2 1 p := by
@@ -3642,7 +3642,7 @@ lemma extract2_0_X_mul (p : PowerSeries ℤ) :
     PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_X_pow']
   rcases m with _ | m
   · simp
-  · rw [if_pos (by omega), if_pos (by omega), extract2_coeff,
+  · rw [ite_eq_left (by omega), ite_eq_left (by omega), extract2_coeff,
       show m + 1 - 1 = m by omega, show 2 * (m + 1) - 1 = 2 * m + 1 by omega]
 
 lemma extract2_1_X_mul (p : PowerSeries ℤ) :
@@ -3650,7 +3650,7 @@ lemma extract2_1_X_mul (p : PowerSeries ℤ) :
   ext m
   rw [extract2_coeff, extract2_coeff, add_zero,
     show PowerSeries.X * p = p * PowerSeries.X ^ 1 by ring,
-    PowerSeries.coeff_mul_X_pow', if_pos (by omega), show 2 * m + 1 - 1 = 2 * m by omega]
+    PowerSeries.coeff_mul_X_pow', ite_eq_left (by omega), show 2 * m + 1 - 1 = 2 * m by omega]
 
 lemma ps_eq_substPow2_extract2 (p : PowerSeries ℤ) :
     p = substPow 2 (extract2 0 p) + PowerSeries.X * substPow 2 (extract2 1 p) := by
@@ -3660,12 +3660,12 @@ lemma ps_eq_substPow2_extract2 (p : PowerSeries ℤ) :
     PowerSeries.coeff_mul_X_pow']
   by_cases h2 : 2 ∣ d
   · obtain ⟨m, rfl⟩ := h2
-    rw [if_pos (dvd_mul_right 2 m), show 2 * m / 2 = m by omega, extract2_coeff, add_zero]
+    rw [ite_eq_left (dvd_mul_right 2 m), show 2 * m / 2 = m by omega, extract2_coeff, add_zero]
     by_cases hm : 1 ≤ 2 * m
-    · rw [if_pos hm, substPow_coeff, if_neg (by omega), add_zero]
-    · rw [if_neg hm, add_zero]
-  · rw [if_neg h2, zero_add, if_pos (by omega : 1 ≤ d), substPow_coeff,
-      if_pos (by omega : 2 ∣ (d - 1)), extract2_coeff, show 2 * ((d - 1) / 2) + 1 = d by omega]
+    · rw [ite_eq_left hm, substPow_coeff, ite_eq_right (by omega), add_zero]
+    · rw [ite_eq_right hm, add_zero]
+  · rw [ite_eq_right h2, zero_add, ite_eq_left (by omega : 1 ≤ d), substPow_coeff,
+      ite_eq_left (by omega : 2 ∣ (d - 1)), extract2_coeff, show 2 * ((d - 1) / 2) + 1 = d by omega]
 
 lemma substNeg_eq_substPow2_extract2 (p : PowerSeries ℤ) :
     substNeg p = substPow 2 (extract2 0 p) - PowerSeries.X * substPow 2 (extract2 1 p) := by
@@ -3722,7 +3722,7 @@ lemma phiPos_coeff (d : ℕ) :
   · by_cases hd : d = 0 <;> simp [hd, eq_comm]
   · refine Finset.sum_congr rfl fun k _ => ?_
     by_cases hk : k * k = d
-    · rw [if_pos hk, if_pos hk, ← hk]
+    · rw [ite_eq_left hk, ite_eq_left hk, ← hk]
       have hpar : (-1 : ℤ) ^ (k * k) * (-1 : ℤ) ^ k = 1 := by
         rw [← pow_add]
         have hev : 2 ∣ (k * k + k) := by
@@ -3786,9 +3786,9 @@ lemma phiNeg_coeff_intIcc (d : ℕ) :
     rw [hnat, hmul, Int.natAbs_natCast]
     by_cases h : k * k = d
     · have hz : (k : ℤ) * (k : ℤ) = (d : ℤ) := by exact_mod_cast h
-      rw [if_pos h, if_pos hz]; ring
+      rw [ite_eq_left h, ite_eq_left hz]; ring
     · have hz : (k : ℤ) * (k : ℤ) ≠ (d : ℤ) := by intro heq; apply h; exact_mod_cast heq
-      rw [if_neg h, if_neg hz, add_zero]
+      rw [ite_eq_right h, ite_eq_right hz, add_zero]
 
 lemma phiPos_coeff_intIcc (d : ℕ) :
     phiPos.coeff d = ∑ m ∈ intIcc d, if m * m = (d : ℤ) then (1 : ℤ) else 0 := by
@@ -3828,9 +3828,9 @@ lemma phiPos_coeff_intIcc (d : ℕ) :
     rw [hmul]
     by_cases h : k * k = d
     · have hz : (k : ℤ) * (k : ℤ) = (d : ℤ) := by exact_mod_cast h
-      rw [if_pos h, if_pos hz]; ring
+      rw [ite_eq_left h, ite_eq_left hz]; ring
     · have hz : (k : ℤ) * (k : ℤ) ≠ (d : ℤ) := by intro heq; apply h; exact_mod_cast heq
-      rw [if_neg h, if_neg hz, add_zero]
+      rw [ite_eq_right h, ite_eq_right hz, add_zero]
 
 lemma phiNeg_two_dissect :
     phiNeg = substPow 4 phiPos - 2 * PowerSeries.X * substPow 8 psi := by
@@ -3842,11 +3842,11 @@ lemma phiNeg_two_dissect :
   by_cases h2 : 2 ∣ d
   · have h1 : (if 1 ≤ d then (substPow 8 psi).coeff (d - 1) else 0) = 0 := by
       by_cases hd1 : 1 ≤ d
-      · rw [if_pos hd1, substPow_coeff, if_neg (by omega : ¬ 8 ∣ (d - 1))]
-      · rw [if_neg hd1]
+      · rw [ite_eq_left hd1, substPow_coeff, ite_eq_right (by omega : ¬ 8 ∣ (d - 1))]
+      · rw [ite_eq_right hd1]
     rw [h1, mul_zero, sub_zero]
     by_cases h4 : 4 ∣ d
-    · rw [if_pos h4]
+    · rw [ite_eq_left h4]
       obtain ⟨m, rfl⟩ := h4
       rw [show 4 * m / 4 = m by omega, phiPos_coeff]
       unfold phiNeg; rw [PowerSeries.coeff_mk]
@@ -3861,8 +3861,8 @@ lemma phiNeg_two_dissect :
           refine Finset.sum_congr rfl fun k _ => ?_
           rw [pow_mul]; norm_num
           by_cases hk : k * k = m
-          · rw [if_pos (by nlinarith), if_pos hk]
-          · rw [if_neg (by intro heq; apply hk; nlinarith), if_neg hk]
+          · rw [ite_eq_left (by nlinarith), ite_eq_left hk]
+          · rw [ite_eq_right (by intro heq; apply hk; nlinarith), ite_eq_right hk]
         · intro x hx hnot
           by_cases hsq : x * x = 4 * m
           · exfalso; apply hnot
@@ -3876,11 +3876,11 @@ lemma phiNeg_two_dissect :
             refine ⟨k, ⟨by omega, ?_⟩, rfl⟩
             have : k * k = m := by nlinarith
             nlinarith
-          · rw [if_neg hsq]
-    · rw [if_neg h4]
+          · rw [ite_eq_right hsq]
+    · rw [ite_eq_right h4]
       unfold phiNeg; rw [PowerSeries.coeff_mk]
       have hd0 : d ≠ 0 := by intro h; exact h4 (h ▸ dvd_zero 4)
-      rw [if_neg hd0, zero_add]
+      rw [ite_eq_right hd0, zero_add]
       refine Finset.sum_eq_zero fun k _ => ?_
       have hne : k * k ≠ d := by
         intro hsq
@@ -3889,14 +3889,14 @@ lemma phiNeg_two_dissect :
         · obtain ⟨m, hm⟩ := h2
           have : (2 * t + 1) * (2 * t + 1) = 2 * (2 * t * t + 2 * t) + 1 := by ring
           omega
-      rw [if_neg hne]
-  · rw [if_neg (by omega : ¬ 4 ∣ d), zero_sub, if_pos (by omega : 1 ≤ d), substPow_coeff]
+      rw [ite_eq_right hne]
+  · rw [ite_eq_right (by omega : ¬ 4 ∣ d), zero_sub, ite_eq_left (by omega : 1 ≤ d), substPow_coeff]
     by_cases h8 : 8 ∣ (d - 1)
-    · rw [if_pos h8]
+    · rw [ite_eq_left h8]
       obtain ⟨m, hm⟩ := h8
       have hd : d = 8 * m + 1 := by omega
       rw [show (d - 1) / 8 = m by omega]
-      unfold phiNeg psi; rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk, if_neg (by omega), zero_add,
+      unfold phiNeg psi; rw [PowerSeries.coeff_mk, PowerSeries.coeff_mk, ite_eq_right (by omega), zero_add,
         Finset.mul_sum, ← Finset.sum_neg_distrib]
       let img := (Finset.range (m + 1)).image (fun k => 2 * k + 1)
       have hsub : img ⊆ Finset.Icc 1 d := by
@@ -3913,8 +3913,8 @@ lemma phiNeg_two_dissect :
         have hneg : (-1 : ℤ) ^ (2 * k + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
         rw [hodd_sq, hd, hneg]
         by_cases h : k * (k + 1) / 2 = m
-        · rw [if_pos (by omega), if_pos h]; ring
-        · rw [if_neg (by omega), if_neg h]; ring
+        · rw [ite_eq_left (by omega), ite_eq_left h]; ring
+        · rw [ite_eq_right (by omega), ite_eq_right h]; ring
       · intro x hx hnot
         by_cases hsq : x * x = d
         · exfalso; apply hnot
@@ -3926,9 +3926,9 @@ lemma phiNeg_two_dissect :
           · refine ⟨t, ?_, rfl⟩
             have htm : t * (t + 1) = 2 * m := by nlinarith
             rcases t with _ | t <;> nlinarith
-        · rw [if_neg hsq]
-    · rw [if_neg h8, mul_zero, neg_zero]
-      unfold phiNeg; rw [PowerSeries.coeff_mk, if_neg (by omega), zero_add]
+        · rw [ite_eq_right hsq]
+    · rw [ite_eq_right h8, mul_zero, neg_zero]
+      unfold phiNeg; rw [PowerSeries.coeff_mk, ite_eq_right (by omega), zero_add]
       refine Finset.sum_eq_zero fun k _ => ?_
       have hne : k * k ≠ d := by
         intro hsq
@@ -3940,7 +3940,7 @@ lemma phiNeg_two_dissect :
           have hsq2 : (2 * t + 1) * (2 * t + 1) = 4 * (t * (t + 1)) + 1 := by ring
           rw [hr] at hsq2
           exact ⟨r, by omega⟩
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
 
 lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
   ext d
@@ -3970,7 +3970,7 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
             · omega
             · nlinarith
           omega
-        rw [if_neg this]
+        rw [ite_eq_right this]
       have hb : phiNeg.coeff b = ∑ n ∈ intIcc (2 * d), if n * n = (b : ℤ) then (-1 : ℤ) ^ n.natAbs else 0 := by
         rw [phiNeg_coeff_intIcc]
         refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
@@ -3988,7 +3988,7 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
             · omega
             · nlinarith
           omega
-        rw [if_neg this]
+        rw [ite_eq_right this]
       rw [ha, hb, Finset.sum_mul]
       refine Finset.sum_congr rfl fun m _ => ?_
       rw [Finset.mul_sum]
@@ -4006,22 +4006,22 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
             if m * m + n * n = (2 * d : ℤ) then (-1 : ℤ) ^ (m.natAbs + n.natAbs) else 0 := by
           refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun n _ => ?_
           by_cases hsum : m * m + n * n = (2 * d : ℤ)
-          · rw [if_pos hsum]
+          · rw [ite_eq_left hsum]
             have hm0 : 0 ≤ m * m := mul_self_nonneg m
             have hn0 : 0 ≤ n * n := mul_self_nonneg n
             let x0 : ℕ × ℕ := ((m * m).toNat, (n * n).toNat)
             have hx0 : x0 ∈ Finset.antidiagonal (2 * d) := by
               rw [Finset.mem_antidiagonal]; dsimp [x0]; omega
             rw [Finset.sum_eq_single x0]
-            · rw [if_pos ⟨by dsimp [x0]; omega, by dsimp [x0]; omega⟩]
+            · rw [ite_eq_left ⟨by dsimp [x0]; omega, by dsimp [x0]; omega⟩]
             · intro x _ hne
-              rw [if_neg]; rintro ⟨h1, h2⟩; apply hne
+              rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne
               dsimp [x0]; ext <;> omega
             · intro h; exact absurd hx0 h
-          · rw [if_neg hsum]
+          · rw [ite_eq_right hsum]
             refine Finset.sum_eq_zero fun x hx => ?_
             have hxd := Finset.mem_antidiagonal.mp hx
-            rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+            rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
   have hrhs : ∑ x ∈ Finset.antidiagonal d, phiPos.coeff x.1 * phiPos.coeff x.2 =
       ∑ u ∈ intIcc d, ∑ v ∈ intIcc d, if u * u + v * v = (d : ℤ) then (1 : ℤ) else 0 := by
     have h1 : ∀ a b : ℕ, a + b = d →
@@ -4045,7 +4045,7 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
             · omega
             · nlinarith
           omega
-        rw [if_neg this]
+        rw [ite_eq_right this]
       have hb : phiPos.coeff b = ∑ v ∈ intIcc d, if v * v = (b : ℤ) then (1 : ℤ) else 0 := by
         rw [phiPos_coeff_intIcc]
         refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
@@ -4063,7 +4063,7 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
             · omega
             · nlinarith
           omega
-        rw [if_neg this]
+        rw [ite_eq_right this]
       rw [ha, hb, Finset.sum_mul]
       refine Finset.sum_congr rfl fun u _ => ?_
       rw [Finset.mul_sum]
@@ -4080,22 +4080,22 @@ lemma extract2_0_phiNeg_sq : extract2 0 (phiNeg ^ 2) = phiPos ^ 2 := by
       _ = ∑ u ∈ intIcc d, ∑ v ∈ intIcc d, if u * u + v * v = (d : ℤ) then (1 : ℤ) else 0 := by
           refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => ?_
           by_cases hsum : u * u + v * v = (d : ℤ)
-          · rw [if_pos hsum]
+          · rw [ite_eq_left hsum]
             have hu0 : 0 ≤ u * u := mul_self_nonneg u
             have hv0 : 0 ≤ v * v := mul_self_nonneg v
             let x0 : ℕ × ℕ := ((u * u).toNat, (v * v).toNat)
             have hx0 : x0 ∈ Finset.antidiagonal d := by
               rw [Finset.mem_antidiagonal]; dsimp [x0]; omega
             rw [Finset.sum_eq_single x0]
-            · rw [if_pos ⟨by dsimp [x0]; omega, by dsimp [x0]; omega⟩]
+            · rw [ite_eq_left ⟨by dsimp [x0]; omega, by dsimp [x0]; omega⟩]
             · intro x _ hne
-              rw [if_neg]; rintro ⟨h1, h2⟩; apply hne
+              rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne
               dsimp [x0]; ext <;> omega
             · intro h; exact absurd hx0 h
-          · rw [if_neg hsum]
+          · rw [ite_eq_right hsum]
             refine Finset.sum_eq_zero fun x hx => ?_
             have hxd := Finset.mem_antidiagonal.mp hx
-            rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+            rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
   rw [hlhs, hrhs, ← Finset.sum_product', ← Finset.sum_product']
   let S1 := (intIcc (2 * d) ×ˢ intIcc (2 * d)).filter (fun mn : ℤ × ℤ => mn.1 * mn.1 + mn.2 * mn.2 = (2 * d : ℤ))
   let S2 := (intIcc d ×ˢ intIcc d).filter (fun uv : ℤ × ℤ => uv.1 * uv.1 + uv.2 * uv.2 = (d : ℤ))
@@ -4194,28 +4194,28 @@ lemma substPow_substPow {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (p : PowerSeries �
   by_cases hab : a * b ∣ d
   · obtain ⟨m, rfl⟩ := hab
     have ha' : a ∣ a * b * m := ⟨b * m, by ring⟩
-    rw [if_pos ha', show a * b * m / a = b * m by rw [mul_assoc, Nat.mul_div_cancel_left _ ha],
-      if_pos (dvd_mul_right b m), Nat.mul_div_cancel_left m hb,
+    rw [ite_eq_left ha', show a * b * m / a = b * m by rw [mul_assoc, Nat.mul_div_cancel_left _ ha],
+      ite_eq_left (dvd_mul_right b m), Nat.mul_div_cancel_left m hb,
       substPow_coeff_mul (Nat.mul_pos ha hb)]
-  · rw [substPow_coeff, if_neg hab]
+  · rw [substPow_coeff, ite_eq_right hab]
     by_cases ha' : a ∣ d
     · obtain ⟨q, rfl⟩ := ha'
-      rw [if_pos (dvd_mul_right a q), Nat.mul_div_cancel_left q ha,
-        if_neg (by intro ⟨m, hm⟩; apply hab; exact ⟨m, by rw [hm]; ring⟩)]
-    · rw [if_neg ha']
+      rw [ite_eq_left (dvd_mul_right a q), Nat.mul_div_cancel_left q ha,
+        ite_eq_right (by intro ⟨m, hm⟩; apply hab; exact ⟨m, by rw [hm]; ring⟩)]
+    · rw [ite_eq_right ha']
 
 lemma substPow_C {k : ℕ} (hk : 0 < k) (c : ℤ) :
     substPow k (PowerSeries.C c) = PowerSeries.C c := by
   ext d; rw [substPow_coeff]
   rcases d with _ | d
   · simp [PowerSeries.coeff_C]
-  · rw [PowerSeries.coeff_C, PowerSeries.coeff_C, if_neg (Nat.succ_ne_zero d)]
+  · rw [PowerSeries.coeff_C, PowerSeries.coeff_C, ite_eq_right (Nat.succ_ne_zero d)]
     by_cases h : k ∣ d + 1
-    · rw [if_pos h, if_neg (by
+    · rw [ite_eq_left h, ite_eq_right (by
         intro h0; obtain ⟨m, hm⟩ := h
         have hm0 : m = 0 := by rw [hm, Nat.mul_div_cancel_left m hk] at h0; exact h0
         rw [hm0, mul_zero] at hm; omega)]
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
 
 lemma extract2_1_phiNeg_sq :
     extract2 1 (phiNeg ^ 2) = -4 * substPow 2 phiPos * substPow 4 psi := by
@@ -4322,8 +4322,8 @@ lemma pentSeries_coeff_intIcc (d : ℕ) :
       have hz : (k : ℤ) * (3 * (k : ℤ) + 1) = (2 * m : ℤ) := by exact_mod_cast hm
       rw [hdiv, hz]
       by_cases h : m = d
-      · rw [if_pos h, if_pos (by exact_mod_cast congr_arg (2 * ·) h)]
-      · rw [if_neg h, if_neg (by intro heq; apply h; omega)]
+      · rw [ite_eq_left h, ite_eq_left (by exact_mod_cast congr_arg (2 * ·) h)]
+      · rw [ite_eq_right h, ite_eq_right (by intro heq; apply h; omega)]
   · refine Finset.sum_congr rfl fun k hk => ?_
     have hk1 := (Finset.mem_Icc.mp hk).1
     have hnat : (-(k : ℤ)).natAbs = k := by omega
@@ -4339,8 +4339,8 @@ lemma pentSeries_coeff_intIcc (d : ℕ) :
       linarith
     rw [hdiv, hz]
     by_cases h : m = d
-    · rw [if_pos h, if_pos (by exact_mod_cast congr_arg (2 * ·) h)]
-    · rw [if_neg h, if_neg (by intro heq; apply h; omega)]
+    · rw [ite_eq_left h, ite_eq_left (by exact_mod_cast congr_arg (2 * ·) h)]
+    · rw [ite_eq_right h, ite_eq_right (by intro heq; apply h; omega)]
 
 lemma pent_bound {k : ℤ} {d : ℕ} (h : k * (3 * k + 1) = (2 * d : ℤ)) :
     -(d : ℤ) ≤ k ∧ k ≤ (d : ℤ) := by
@@ -4479,7 +4479,7 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
           rw [this, map_pow, map_neg, map_one]
       rw [hsign, mul_assoc, PowerSeries.coeff_C_mul]
       by_cases habs : ((r : ℤ) - N).natAbs ≤ d
-      · rw [if_pos habs]
+      · rw [ite_eq_left habs]
         congr 1
         have hr1 : d ≤ r := by omega
         have hr2 : r + d ≤ 2 * N := by omega
@@ -4492,7 +4492,7 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
             coeff_mul_congr (d := d) hqb1 (fun _ _ => rfl) i hi, one_mul]
         rw [one_mul, mul_assoc, show 2 * 3 = 6 by norm_num]
         exact coeff_mul_congr (d := d) (fun _ _ => rfl) hqb d (le_refl d)
-      · rw [if_neg habs]
+      · rw [ite_eq_right habs]
         have hgt : d < ((3 : ℤ) * ((r : ℤ) - N) ^ 2 + (1 : ℤ) * ((r : ℤ) - N)).toNat := by
           have hk : d + 1 ≤ ((r : ℤ) - N).natAbs := by omega
           have h1 : (d + 1 : ℤ) ≤ |((r : ℤ) - N)| := by
@@ -4529,7 +4529,7 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
         rw [mem_intIcc] at hk
         have hNk0 : (0 : ℤ) ≤ (N : ℤ) + k := by simp only [N]; omega
         have hNk : ((N + k).toNat : ℤ) - N = k := by rw [Int.toNat_of_nonneg hNk0]; ring
-        rw [hNk, if_pos (by omega), show (3 : ℤ) * k ^ 2 + k = k * (3 * k + 1) by ring]
+        rw [hNk, ite_eq_left (by omega), show (3 : ℤ) * k ^ 2 + k = k * (3 * k + 1) by ring]
       rw [Finset.sum_congr rfl hbody, PowerSeries.coeff_mul]
 
       have hX : ∀ k ∈ intIcc d,
@@ -4539,19 +4539,19 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
         intro k _
         rw [mul_comm (PowerSeries.X ^ _), PowerSeries.coeff_mul_X_pow']
         by_cases hle : (k * (3 * k + 1)).toNat ≤ d
-        · rw [if_pos hle]
+        · rw [ite_eq_left hle]
           let x0 : ℕ × ℕ := ((k * (3 * k + 1)).toNat, d - (k * (3 * k + 1)).toNat)
           have hx0 : x0 ∈ Finset.antidiagonal d := by rw [Finset.mem_antidiagonal]; dsimp [x0]; omega
           rw [Finset.sum_eq_single x0]
-          · dsimp [x0]; rw [if_pos rfl]
+          · dsimp [x0]; rw [ite_eq_left rfl]
           · intro x hx hne
             have hxd := Finset.mem_antidiagonal.mp hx
-            rw [if_neg (by intro heq; apply hne; dsimp [x0]; ext <;> omega), zero_mul]
+            rw [ite_eq_right (by intro heq; apply hne; dsimp [x0]; ext <;> omega), zero_mul]
           · intro h; exact absurd hx0 h
-        · rw [if_neg hle, mul_zero]
+        · rw [ite_eq_right hle, mul_zero]
           symm; refine Finset.sum_eq_zero fun x hx => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
-          rw [if_neg (by omega), zero_mul]
+          rw [ite_eq_right (by omega), zero_mul]
       rw [Finset.sum_congr rfl hX, Finset.sum_comm]
       refine Finset.sum_congr rfl fun x hx => ?_
       rw [← Finset.sum_mul]
@@ -4560,15 +4560,15 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
       rw [substPow_coeff]
       by_cases h2 : 2 ∣ x.1
       · obtain ⟨m, hm⟩ := h2
-        rw [if_pos ⟨m, hm⟩, hm, show 2 * m / 2 = m by omega, pentSeries_coeff_intIcc]
+        rw [ite_eq_left ⟨m, hm⟩, hm, show 2 * m / 2 = m by omega, pentSeries_coeff_intIcc]
         have hcongr : ∀ k : ℤ,
             (if (k * (3 * k + 1)).toNat = 2 * m then (-1 : ℤ) ^ k.natAbs else 0) =
             (if k * (3 * k + 1) = (2 * m : ℤ) then (-1 : ℤ) ^ k.natAbs else 0) := by
           intro k
           have hnn : 0 ≤ k * (3 * k + 1) := by rcases le_or_gt 0 k with h | h <;> nlinarith
           by_cases h : k * (3 * k + 1) = (2 * m : ℤ)
-          · rw [if_pos (by omega), if_pos h]
-          · rw [if_neg (by omega), if_neg h]
+          · rw [ite_eq_left (by omega), ite_eq_left h]
+          · rw [ite_eq_right (by omega), ite_eq_right h]
         rw [Finset.sum_congr rfl fun k _ => hcongr k]
         symm
         refine Finset.sum_subset (fun k hk => by simp only [mem_intIcc] at hk ⊢; omega) ?_
@@ -4576,8 +4576,8 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
         have hne : k * (3 * k + 1) ≠ (2 * m : ℤ) := by
           intro heq; apply hnot; rw [mem_intIcc]
           exact pent_bound heq
-        rw [if_neg hne]
-      · rw [if_neg h2]
+        rw [ite_eq_right hne]
+      · rw [ite_eq_right h2]
         refine Finset.sum_eq_zero fun k _ => ?_
         have hne : (k * (3 * k + 1)).toNat ≠ x.1 := by
           intro heq; apply h2
@@ -4593,10 +4593,10 @@ lemma fk1_eq_pentSeries : fk 1 = pentSeries := by
             rw [hq] at hz
             have : 2 ∣ (x.1 : ℤ) := ⟨(2 * q + 1) * (3 * q + 2), by linarith⟩
             exact Int.ofNat_dvd.mp this
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
     · intro r hr hnot
       have hrb := Finset.mem_range.mp hr
-      rw [if_neg]
+      rw [ite_eq_right]
       intro habs; apply hnot
       simp only [Finset.mem_image, mem_intIcc]
       refine ⟨(r : ℤ) - N, ⟨by omega, by omega⟩, by omega⟩
@@ -4673,7 +4673,7 @@ lemma borweinA_eq_one_add_six_S : borweinA = 1 + 6 * borweinS := by
       ext ⟨m, n⟩; simp [G]
     rw [hF, hG]; simp
   ·
-    rw [if_neg (Nat.succ_ne_zero d), zero_add]
+    rw [ite_eq_right (Nat.succ_ne_zero d), zero_add]
     let rot : ℤ × ℤ → ℤ × ℤ := fun p => (-p.2, p.1 + p.2)
     let emb : ℕ × ℕ → ℤ × ℤ := fun p => ((p.1 : ℤ), (p.2 : ℤ))
     let f0 : ℕ × ℕ → ℤ × ℤ := fun p => emb p
@@ -4824,7 +4824,7 @@ lemma pentSeries_cube_coeff (n : ℕ) :
       intro t ht; rw [pentSeries_coeff_intIcc]
       refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
       intro x _ hnot
-      rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; exact pent_bound heq)]
+      rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; exact pent_bound heq)]
     rw [hsub a (by omega), hsub b (by omega), hsub c (by omega), Finset.sum_mul]
     have hstep : ∀ x : ℤ, (x * ∑ k ∈ intIcc n, if k * (3 * k + 1) = (2 * b : ℤ) then (-1 : ℤ) ^ k.natAbs else 0) *
         (∑ k ∈ intIcc n, if k * (3 * k + 1) = (2 * c : ℤ) then (-1 : ℤ) ^ k.natAbs else 0) =
@@ -4882,7 +4882,7 @@ lemma pentSeries_cube_coeff (n : ℕ) :
         refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun r _ => Finset.sum_congr rfl fun p _ => ?_
         have hev := pent_even_pos
         by_cases hsum : m * (3 * m + 1) + r * (3 * r + 1) + p * (3 * p + 1) = (2 * n : ℤ)
-        · rw [if_pos hsum]
+        · rw [ite_eq_left hsum]
           have hm := hev m; have hr := hev r; have hp := hev p
           let a0 := (m * (3 * m + 1) / 2).toNat
           let b0 := (r * (3 * r + 1) / 2).toNat
@@ -4895,33 +4895,33 @@ lemma pentSeries_cube_coeff (n : ℕ) :
           have hy0 : (a0, b0) ∈ Finset.antidiagonal (a0 + b0) := by rw [Finset.mem_antidiagonal]
           rw [Finset.sum_eq_single (a0 + b0, c0)]
           · rw [Finset.sum_eq_single (a0, b0)]
-            · rw [if_pos ⟨ha0.symm, hb0.symm, hc0.symm⟩]
+            · rw [ite_eq_left ⟨ha0.symm, hb0.symm, hc0.symm⟩]
             · intro y hy hne
-              rw [if_neg]; rintro ⟨h1, h2, _⟩; apply hne; ext <;> omega
+              rw [ite_eq_right]; rintro ⟨h1, h2, _⟩; apply hne; ext <;> omega
             · intro h; exact absurd hy0 h
           · intro x hx hne
             have hxd := Finset.mem_antidiagonal.mp hx
             refine Finset.sum_eq_zero fun y hy => ?_
             have hyd := Finset.mem_antidiagonal.mp hy
-            rw [if_neg]; rintro ⟨h1, h2, h3⟩; apply hne; ext <;> omega
+            rw [ite_eq_right]; rintro ⟨h1, h2, h3⟩; apply hne; ext <;> omega
           · intro h; exact absurd hx0 h
-        · rw [if_neg hsum]
+        · rw [ite_eq_right hsum]
           refine Finset.sum_eq_zero fun x hx => Finset.sum_eq_zero fun y hy => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
           have hyd := Finset.mem_antidiagonal.mp hy
-          rw [if_neg]; rintro ⟨h1, h2, h3⟩; apply hsum; omega
+          rw [ite_eq_right]; rintro ⟨h1, h2, h3⟩; apply hsum; omega
 
 lemma neg_one_pow_natAbs_eq_of_mod2 {a b : ℤ} (h : (a - b) % 2 = 0) :
     (-1 : ℤ) ^ a.natAbs = (-1 : ℤ) ^ b.natAbs := by
   have hpar : ∀ x : ℤ, (-1 : ℤ) ^ x.natAbs = if x % 2 = 0 then 1 else -1 := by
     intro x
     rcases Int.emod_two_eq_zero_or_one x with hx0 | hx1
-    · rw [if_pos hx0]
+    · rw [ite_eq_left hx0]
       have h2 : 2 ∣ x.natAbs := by
         have : (2 : ℤ) ∣ x := Int.dvd_of_emod_eq_zero hx0
         exact Int.ofNat_dvd_left.mp this
       obtain ⟨t, ht⟩ := h2; rw [ht, pow_mul]; norm_num
-    · rw [if_neg (by omega)]
+    · rw [ite_eq_right (by omega)]
       have hnot : ¬ (2 ∣ x.natAbs) := by
         intro h2; have : (2 : ℤ) ∣ x := Int.ofNat_dvd_left.mpr h2
         omega
@@ -4935,10 +4935,10 @@ lemma neg_one_pow_natAbs_eq_of_mod2 {a b : ℤ} (h : (a - b) % 2 = 0) :
 lemma neg_one_pow_natAbs_eq_ite (x : ℤ) :
     (-1 : ℤ) ^ x.natAbs = if x % 2 = 0 then 1 else -1 := by
   rcases Int.emod_two_eq_zero_or_one x with hx0 | hx1
-  · rw [if_pos hx0]
+  · rw [ite_eq_left hx0]
     obtain ⟨t, ht⟩ := Int.ofNat_dvd_left.mp (Int.dvd_of_emod_eq_zero hx0)
     rw [ht, pow_mul]; norm_num
-  · rw [if_neg (by omega)]
+  · rw [ite_eq_right (by omega)]
     rcases Nat.even_or_odd x.natAbs with ⟨t, ht⟩ | ⟨t, ht⟩
     · exfalso; have : (2 : ℤ) ∣ x := Int.ofNat_dvd_left.mpr ⟨t, by omega⟩; omega
     · rw [ht, pow_succ, pow_mul]; norm_num
@@ -4970,17 +4970,17 @@ lemma borweinA_mul_pentSeries_coeff (d : ℕ) :
       · refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
         intro u _ hnot
         refine Finset.sum_eq_zero fun v _ => ?_
-        rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; have hb := eisen_norm_bound heq; omega)]
+        rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; have hb := eisen_norm_bound heq; omega)]
       · refine Finset.sum_congr rfl fun u _ => ?_
         refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
         intro v _ hnot
-        rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; have hb := eisen_norm_bound heq; omega)]
+        rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; have hb := eisen_norm_bound heq; omega)]
     have hb : pentSeries.coeff b = ∑ k ∈ intIcc d,
         if k * (3 * k + 1) = (2 * b : ℤ) then (-1 : ℤ) ^ k.natAbs else 0 := by
       rw [pentSeries_coeff_intIcc]
       refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
       intro k _ hnot
-      rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; exact pent_bound heq)]
+      rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; exact pent_bound heq)]
     rw [ha, hb, Finset.sum_mul]
     refine Finset.sum_congr rfl fun u _ => ?_
     rw [Finset.sum_mul]
@@ -5005,7 +5005,7 @@ lemma borweinA_mul_pentSeries_coeff (d : ℕ) :
           then (-1 : ℤ) ^ k.natAbs else 0 := by
         refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun k _ => ?_
         by_cases hsum : 2 * (u * u + u * v + v * v) + k * (3 * k + 1) = (2 * d : ℤ)
-        · rw [if_pos hsum]
+        · rw [ite_eq_left hsum]
           have huv : 0 ≤ u * u + u * v + v * v := by nlinarith [sq_nonneg (2 * u + v)]
           have ⟨hk0, hk2⟩ := pent_even_pos k
           let a0 := (u * u + u * v + v * v).toNat
@@ -5014,13 +5014,13 @@ lemma borweinA_mul_pentSeries_coeff (d : ℕ) :
           have hb0 : (2 * b0 : ℤ) = k * (3 * k + 1) := by omega
           have hx0 : (a0, b0) ∈ Finset.antidiagonal d := by rw [Finset.mem_antidiagonal]; omega
           rw [Finset.sum_eq_single (a0, b0)]
-          · rw [if_pos ⟨ha0.symm, hb0.symm⟩]
-          · intro x _ hne; rw [if_neg]; rintro ⟨h1, h2⟩; apply hne; ext <;> omega
+          · rw [ite_eq_left ⟨ha0.symm, hb0.symm⟩]
+          · intro x _ hne; rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne; ext <;> omega
           · intro h; exact absurd hx0 h
-        · rw [if_neg hsum]
+        · rw [ite_eq_right hsum]
           refine Finset.sum_eq_zero fun x hx => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
-          rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+          rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
 
 private lemma borweinA_surj_helper {m r p : ℤ} {d : ℕ}
     (heq : m * (3 * m + 1) + r * (3 * r + 1) + p * (3 * p + 1) = (2 * ((3 * d : ℕ) : ℤ))) :
@@ -5123,11 +5123,11 @@ lemma borweinC0_mul_pentSeries_coeff (d : ℕ) :
       · refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
         intro u _ hnot
         refine Finset.sum_eq_zero fun v _ => ?_
-        rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; have hb := c0_norm_bound heq; omega)]
+        rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; have hb := c0_norm_bound heq; omega)]
       · refine Finset.sum_congr rfl fun u _ => ?_
         refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
         intro v _ hnot
-        rw [if_neg (by intro heq; apply hnot; rw [mem_intIcc]; have hb := c0_norm_bound heq; omega)]
+        rw [ite_eq_right (by intro heq; apply hnot; rw [mem_intIcc]; have hb := c0_norm_bound heq; omega)]
     have hb : pentSeries.coeff b = ∑ k ∈ intIcc d,
         if k * (3 * k - 1) = (2 * b : ℤ) then (-1 : ℤ) ^ k.natAbs else 0 := by
       rw [pentSeries_coeff_intIcc]
@@ -5141,7 +5141,7 @@ lemma borweinC0_mul_pentSeries_coeff (d : ℕ) :
         simp only [hrew, Int.natAbs_neg]
         refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) ?_
         intro k _ hnot
-        rw [if_neg (by
+        rw [ite_eq_right (by
           intro heq; apply hnot; rw [mem_intIcc]
           have hpb := pent_bound (k := -k) (d := b) (by linarith)
           omega)]
@@ -5169,7 +5169,7 @@ lemma borweinC0_mul_pentSeries_coeff (d : ℕ) :
           then (-1 : ℤ) ^ k.natAbs else 0 := by
         refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => Finset.sum_congr rfl fun k _ => ?_
         by_cases hsum : 2 * (u * u + u * v + v * v + u + v) + k * (3 * k - 1) = (2 * d : ℤ)
-        · rw [if_pos hsum]
+        · rw [ite_eq_left hsum]
           have huv := c0_norm_nonneg u v
           have ⟨hk0, hk2⟩ := pent_even_sub k
           let a0 := (u * u + u * v + v * v + u + v).toNat
@@ -5178,21 +5178,21 @@ lemma borweinC0_mul_pentSeries_coeff (d : ℕ) :
           have hb0 : (2 * b0 : ℤ) = k * (3 * k - 1) := by omega
           have hx0 : (a0, b0) ∈ Finset.antidiagonal d := by rw [Finset.mem_antidiagonal]; omega
           rw [Finset.sum_eq_single (a0, b0)]
-          · rw [if_pos ⟨ha0.symm, hb0.symm⟩]
-          · intro x _ hne; rw [if_neg]; rintro ⟨h1, h2⟩; apply hne; ext <;> omega
+          · rw [ite_eq_left ⟨ha0.symm, hb0.symm⟩]
+          · intro x _ hne; rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne; ext <;> omega
           · intro h; exact absurd hx0 h
-        · rw [if_neg hsum]
+        · rw [ite_eq_right hsum]
           refine Finset.sum_eq_zero fun x hx => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
-          rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+          rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
 
 lemma extract3_1_fk1_cube : extract3 1 (fk 1 ^ 3) = -3 * fk 3 ^ 3 := by
   rw [fk1_cube_eq_jacobiCube, jacobiCube_dissect]
   ext d
-  rw [extract3_coeff, map_sub, substPow_coeff, if_neg (by omega : ¬ 3 ∣ (3 * d + 1)), zero_sub,
+  rw [extract3_coeff, map_sub, substPow_coeff, ite_eq_right (by omega : ¬ 3 ∣ (3 * d + 1)), zero_sub,
     show (3 : PowerSeries ℤ) * PowerSeries.X * substPow 9 jacobiCube =
       PowerSeries.C 3 * (substPow 9 jacobiCube * PowerSeries.X ^ 1) by simp; ring,
-    PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', if_pos (by omega),
+    PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', ite_eq_left (by omega),
     show 3 * d + 1 - 1 = 3 * d by omega,
     show (-3 : PowerSeries ℤ) * fk 3 ^ 3 = -(PowerSeries.C 3 * fk 3 ^ 3) by simp,
     map_neg, PowerSeries.coeff_C_mul]
@@ -5369,7 +5369,7 @@ lemma extract2_0_borweinA : extract2 0 borweinA = substPow 2 borweinA := by
   rcases Nat.even_or_odd d with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · have h2k : 2 ∣ (k + k) := ⟨k, by omega⟩
     have hdiv : (k + k) / 2 = k := by omega
-    rw [if_pos h2k, hdiv, PowerSeries.coeff_mk, PowerSeries.coeff_mk]
+    rw [ite_eq_left h2k, hdiv, PowerSeries.coeff_mk, PowerSeries.coeff_mk]
     let B1 := intIcc (2 * (k + k)) ×ˢ intIcc (2 * (k + k))
     let B2 := intIcc k ×ˢ intIcc k
     let S1 := B1.filter (fun p : ℤ × ℤ => p.1 * p.1 + p.1 * p.2 + p.2 * p.2 = ((2 * (k + k) : ℕ) : ℤ))
@@ -5410,9 +5410,9 @@ lemma extract2_0_borweinA : extract2 0 borweinA = substPow 2 borweinA := by
       · push_cast; linarith
       · ext <;> dsimp <;> omega
   · have hnd : ¬ 2 ∣ (2 * k + 1) := by omega
-    rw [if_neg hnd, PowerSeries.coeff_mk]
+    rw [ite_eq_right hnd, PowerSeries.coeff_mk]
     refine Finset.sum_eq_zero fun m _ => Finset.sum_eq_zero fun n _ => ?_
-    rw [if_neg]; intro heq
+    rw [ite_eq_right]; intro heq
     have ⟨hm0, hn0⟩ := eisen_mod2_eq_zero (by omega : (m * m + m * n + n * n) % 2 = 0)
     obtain ⟨a, rfl⟩ := Int.dvd_of_emod_eq_zero hm0
     obtain ⟨b, rfl⟩ := Int.dvd_of_emod_eq_zero hn0
@@ -5449,7 +5449,7 @@ private lemma psi_mul_psi3_coeff (d : ℕ) :
       unfold psi; rw [PowerSeries.coeff_mk]
       refine Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hk => ?_
       rw [Finset.mem_range] at hk
-      rw [if_neg]; intro h
+      rw [ite_eq_right]; intro h
       have h1 : 2 * a = k * (k + 1) := by
         have := Nat.even_mul_succ_self k
         obtain ⟨t, ht⟩ := this
@@ -5460,23 +5460,23 @@ private lemma psi_mul_psi3_coeff (d : ℕ) :
         ∑ r ∈ Finset.range (d + 1), if 3 * (r * (r + 1) / 2) = b then (1 : ℤ) else 0 := by
       rw [substPow_coeff]
       by_cases h3 : 3 ∣ b
-      · rw [if_pos h3]; unfold psi; rw [PowerSeries.coeff_mk]
+      · rw [ite_eq_left h3]; unfold psi; rw [PowerSeries.coeff_mk]
         obtain ⟨q, rfl⟩ := h3
         have hq : 3 * q / 3 = q := by omega
         rw [hq]
         trans (∑ r ∈ Finset.range (d + 1), if r * (r + 1) / 2 = q then (1 : ℤ) else 0)
         · refine Finset.sum_subset (Finset.range_mono (by omega)) fun r _ hr => ?_
           rw [Finset.mem_range] at hr
-          rw [if_neg]; intro h
+          rw [ite_eq_right]; intro h
           have h1 : 2 * q = r * (r + 1) := by
             obtain ⟨t, ht⟩ := Nat.even_mul_succ_self r; omega
           have : r ≤ q := by nlinarith
           omega
         · refine Finset.sum_congr rfl fun r _ => ?_
           by_cases h : r * (r + 1) / 2 = q <;> simp [h] <;> omega
-      · rw [if_neg h3]; symm
+      · rw [ite_eq_right h3]; symm
         refine Finset.sum_eq_zero fun r _ => ?_
-        rw [if_neg]; intro h; apply h3; exact ⟨r * (r + 1) / 2, by omega⟩
+        rw [ite_eq_right]; intro h; apply h3; exact ⟨r * (r + 1) / 2, by omega⟩
     rw [ha, hb, Finset.sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Finset.mul_sum]
@@ -5493,15 +5493,15 @@ private lemma psi_mul_psi3_coeff (d : ℕ) :
     _ = _ := by
         refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun r _ => ?_
         by_cases hsum : k * (k + 1) / 2 + 3 * (r * (r + 1) / 2) = d
-        · rw [if_pos hsum]
+        · rw [ite_eq_left hsum]
           rw [Finset.sum_eq_single (k * (k + 1) / 2, 3 * (r * (r + 1) / 2))]
           · simp
-          · intro x hx hne; rw [if_neg]; rintro ⟨h1, h2⟩; apply hne; ext <;> dsimp <;> omega
+          · intro x hx hne; rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne; ext <;> dsimp <;> omega
           · intro h; exfalso; apply h; exact Finset.mem_antidiagonal.mpr hsum
-        · rw [if_neg hsum]
+        · rw [ite_eq_right hsum]
           refine Finset.sum_eq_zero fun x hx => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
-          rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+          rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
 
 private lemma borweinA_odd_eq_three_oddodd (d : ℕ) :
     borweinA.coeff (2 * d + 1) =
@@ -5712,7 +5712,7 @@ lemma extract2_1_borweinS : extract2 1 borweinS = psi * substPow 3 psi := by
     show (6 : PowerSeries ℤ) * borweinS = PowerSeries.C 6 * borweinS by simp,
     extract2_add, extract2_C_mul] at h1
   have h11 : extract2 1 (1 : PowerSeries ℤ) = 0 := by
-    ext d; rw [extract2_coeff, PowerSeries.coeff_one, map_zero, if_neg (by omega)]
+    ext d; rw [extract2_coeff, PowerSeries.coeff_one, map_zero, ite_eq_right (by omega)]
   rw [h11, zero_add] at h1
   ext d
   have hd := congr_arg (PowerSeries.coeff d) h1
@@ -5826,8 +5826,8 @@ private lemma psi0_coeff_intIcc (d : ℕ) :
       · exact ⟨t * (3 * (t + t) + 1), by ring⟩
       · exact ⟨(2 * t + 1) * (3 * t + 2), by ring⟩
     by_cases h : k * (3 * k + 1) / 2 = d
-    · rw [if_pos h, if_pos]; exact_mod_cast (show k * (3 * k + 1) = 2 * d by omega)
-    · rw [if_neg h, if_neg]; intro hz; apply h
+    · rw [ite_eq_left h, ite_eq_left]; exact_mod_cast (show k * (3 * k + 1) = 2 * d by omega)
+    · rw [ite_eq_right h, ite_eq_right]; intro hz; apply h
       have : k * (3 * k + 1) = 2 * d := by exact_mod_cast hz
       omega
   have hn : (∑ k ∈ Finset.Icc 1 d, if k * (3 * k - 1) / 2 = d then (1 : ℤ) else 0) =
@@ -5840,8 +5840,8 @@ private lemma psi0_coeff_intIcc (d : ℕ) :
       zify [show 1 ≤ 3 * k by omega]; ring
     rw [heq_z]
     by_cases h : k * (3 * k - 1) / 2 = d
-    · rw [if_pos h, if_pos]; exact_mod_cast (show k * (3 * k - 1) = 2 * d by omega)
-    · rw [if_neg h, if_neg]; intro hz; apply h
+    · rw [ite_eq_left h, ite_eq_left]; exact_mod_cast (show k * (3 * k - 1) = 2 * d by omega)
+    · rw [ite_eq_right h, ite_eq_right]; intro hz; apply h
       have : k * (3 * k - 1) = 2 * d := by exact_mod_cast hz
       omega
   rw [h0, hp, hn, add_assoc]
@@ -5860,21 +5860,21 @@ private lemma psi_mul_psi0_coeff (d : ℕ) :
       unfold psi; rw [PowerSeries.coeff_mk]
       trans (∑ k ∈ Finset.range (d + 1), if k * (k + 1) / 2 = a then (1 : ℤ) else 0)
       · refine Finset.sum_subset (Finset.range_mono (by omega)) fun k _ hk => ?_
-        rw [Finset.mem_range] at hk; rw [if_neg]; intro h
+        rw [Finset.mem_range] at hk; rw [ite_eq_right]; intro h
         have h1 : 2 * a = k * (k + 1) := by obtain ⟨t, ht⟩ := Nat.even_mul_succ_self k; omega
         have : k ≤ a := by nlinarith
         omega
       · refine Finset.sum_congr rfl fun k _ => ?_
         have h2 := Nat.even_mul_succ_self k |>.two_dvd
         by_cases h : k * (k + 1) / 2 = a
-        · rw [if_pos h, if_pos]; exact_mod_cast (show k * (k + 1) = 2 * a by omega)
-        · rw [if_neg h, if_neg]; intro hz; apply h
+        · rw [ite_eq_left h, ite_eq_left]; exact_mod_cast (show k * (k + 1) = 2 * a by omega)
+        · rw [ite_eq_right h, ite_eq_right]; intro hz; apply h
           have : k * (k + 1) = 2 * a := by exact_mod_cast hz
           omega
     have hb : psi0.coeff b = ∑ r ∈ intIcc d, if r * (3 * r + 1) = (2 * b : ℤ) then (1 : ℤ) else 0 := by
       rw [psi0_coeff_intIcc]
       refine Finset.sum_subset (fun x hx => by simp only [mem_intIcc] at hx ⊢; omega) fun r _ hr => ?_
-      rw [if_neg]; intro h; apply hr; rw [mem_intIcc]; exact pent_bound h
+      rw [ite_eq_right]; intro h; apply hr; rw [mem_intIcc]; exact pent_bound h
     rw [ha, hb, Finset.sum_mul]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Finset.mul_sum]
@@ -5892,7 +5892,7 @@ private lemma psi_mul_psi0_coeff (d : ℕ) :
     _ = _ := by
         refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun r _ => ?_
         by_cases hsum : (k : ℤ) * ((k : ℤ) + 1) + r * (3 * r + 1) = (2 * d : ℤ)
-        · rw [if_pos hsum]
+        · rw [ite_eq_left hsum]
           have hr_ev := pent_even_pos r
           have hk_ev : 2 ∣ k * (k + 1) := Nat.even_mul_succ_self k |>.two_dvd
           let a : ℕ := k * (k + 1) / 2
@@ -5904,12 +5904,12 @@ private lemma psi_mul_psi0_coeff (d : ℕ) :
           have hab : a + b = d := by omega
           rw [Finset.sum_eq_single (a, b)]
           · simp [ha_eq, hb_eq]
-          · intro x hx hne; rw [if_neg]; rintro ⟨h1, h2⟩; apply hne; ext <;> dsimp <;> omega
+          · intro x hx hne; rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hne; ext <;> dsimp <;> omega
           · intro h; exfalso; apply h; exact Finset.mem_antidiagonal.mpr hab
-        · rw [if_neg hsum]
+        · rw [ite_eq_right hsum]
           refine Finset.sum_eq_zero fun x hx => ?_
           have hxd := Finset.mem_antidiagonal.mp hx
-          rw [if_neg]; rintro ⟨h1, h2⟩; apply hsum; omega
+          rw [ite_eq_right]; rintro ⟨h1, h2⟩; apply hsum; omega
 
 lemma extract2_0_c0div3 : extract2 0 c0div3 = psi * psi0 := by
   ext d
@@ -6009,10 +6009,10 @@ lemma mul_psInv {u : PowerSeries ℤ} (hu : u.coeff 0 = 1) : u * psInv u = 1 := 
   rw [PowerSeries.coeff_mul, PowerSeries.coeff_one]
   cases d with
   | zero =>
-    rw [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, if_pos rfl, hu, one_mul]
+    rw [Finset.Nat.antidiagonal_zero, Finset.sum_singleton, ite_eq_left rfl, hu, one_mul]
     unfold psInv; rw [PowerSeries.coeff_mk, psInvAux_zero]
   | succ n =>
-    rw [if_neg (Nat.succ_ne_zero n)]
+    rw [ite_eq_right (Nat.succ_ne_zero n)]
     have hsplit : Finset.antidiagonal (n + 1) =
         insert (0, n + 1) ((Finset.Icc 1 (n + 1)).image (fun i => (i, n + 1 - i))) := by
       ext ⟨a, b⟩
@@ -6038,7 +6038,7 @@ lemma psInv_mul {u : PowerSeries ℤ} (hu : u.coeff 0 = 1) : psInv u * u = 1 := 
 lemma psInv_coeff_zero {u : PowerSeries ℤ} (hu : u.coeff 0 = 1) : (psInv u).coeff 0 = 1 := by
   have h := congr_arg (PowerSeries.coeff 0) (mul_psInv hu)
   rw [PowerSeries.coeff_mul, Finset.Nat.antidiagonal_zero, Finset.sum_singleton, hu, one_mul,
-    PowerSeries.coeff_one, if_pos rfl] at h
+    PowerSeries.coeff_one, ite_eq_left rfl] at h
   exact h
 
 lemma fk_mul_inv (k : ℕ) : fk k * psInv (fk k) = 1 := mul_psInv (fk_coeff_zero k)
@@ -6089,12 +6089,12 @@ lemma psMod_substPow_inj {m : ℤ} {k : ℕ} (hk : 0 < k) {p q : PowerSeries ℤ
   exact hd
 
 lemma extract3_1_substPow3 (p : PowerSeries ℤ) : extract3 1 (substPow 3 p) = 0 := by
-  ext d; rw [extract3_coeff, substPow_coeff, map_zero, if_neg (by omega)]
+  ext d; rw [extract3_coeff, substPow_coeff, map_zero, ite_eq_right (by omega)]
 
 lemma extract3_1_X_mul_substPow3 (p : PowerSeries ℤ) :
     extract3 1 (PowerSeries.X * substPow 3 p) = p := by
   ext d; rw [extract3_coeff, show PowerSeries.X * substPow 3 p = substPow 3 p * PowerSeries.X ^ 1 by ring,
-    PowerSeries.coeff_mul_X_pow', if_pos (by omega), show 3 * d + 1 - 1 = 3 * d by omega,
+    PowerSeries.coeff_mul_X_pow', ite_eq_left (by omega), show 3 * d + 1 - 1 = 3 * d by omega,
     substPow_coeff_mul (by omega)]
 
 lemma extract3_1_X_sq_mul_substPow3 (p : PowerSeries ℤ) :
@@ -6102,8 +6102,8 @@ lemma extract3_1_X_sq_mul_substPow3 (p : PowerSeries ℤ) :
   ext d
   rw [extract3_coeff, mul_comm (PowerSeries.X ^ 2), PowerSeries.coeff_mul_X_pow', map_zero]
   by_cases h : 2 ≤ 3 * d + 1
-  · rw [if_pos h, substPow_coeff, if_neg (by omega)]
-  · rw [if_neg h]
+  · rw [ite_eq_left h, substPow_coeff, ite_eq_right (by omega)]
+  · rw [ite_eq_right h]
 
 lemma extract3_1_X_cube_mul_substPow3 (p : PowerSeries ℤ) :
     extract3 1 (PowerSeries.X ^ 3 * substPow 3 p) = 0 := by
@@ -6613,15 +6613,15 @@ lemma extract2_0_fk1_cube_div_fk3_mod9 :
       have hsn : substPow 3 (substNeg (fk 1)) = substNeg (fk 3) := by
         ext d; rw [substPow_coeff, substNeg_coeff]
         by_cases h3 : 3 ∣ d
-        · rw [if_pos h3, substNeg_coeff]
+        · rw [ite_eq_left h3, substNeg_coeff]
           obtain ⟨m, rfl⟩ := h3
           rw [show 3 * m / 3 = m by omega, ← substPow_fk (k := 3) (a := 1) (by omega) (by omega),
             substPow_coeff_mul (by omega)]
           have : (-1 : ℤ) ^ (3 * m) = (-1 : ℤ) ^ m := by
             rw [pow_mul]; norm_num
           rw [this]
-        · rw [if_neg h3, ← substPow_fk (k := 3) (a := 1) (by omega) (by omega),
-            substNeg_coeff, substPow_coeff, if_neg h3, mul_zero]
+        · rw [ite_eq_right h3, ← substPow_fk (k := 3) (a := 1) (by omega) (by omega),
+            substNeg_coeff, substPow_coeff, ite_eq_right h3, mul_zero]
       rw [substPow_mul (by omega), substPow_mul (by omega), substPow_fk (by omega) (by omega),
         hsn, substPow_fk (by omega) (by omega), substPow_pow (by omega),
         substPow_fk (by omega) (by omega)] at h
@@ -7112,7 +7112,7 @@ lemma extract2_0_e1Series_mod27 :
       rw [extract2_sub, show (6 : PowerSeries ℤ) * borweinS = PowerSeries.C 6 * borweinS by simp,
         extract2_C_mul, extract2_1_borweinS]
       have h11 : extract2 1 (1 : PowerSeries ℤ) = 0 := by
-        ext d; rw [extract2_coeff, PowerSeries.coeff_one, map_zero, if_neg (by omega)]
+        ext d; rw [extract2_coeff, PowerSeries.coeff_one, map_zero, ite_eq_right (by omega)]
       rw [h11, zero_sub]; simp
     rw [he10, he11] at h3
     have hr : PowerSeries.C 3 * (PowerSeries.X * (fk 1 ^ 18 * (E_inv4 * (-6 * W) + O_inv4 * (1 - 6 * S2)))) =
